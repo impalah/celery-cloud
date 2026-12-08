@@ -144,7 +144,11 @@ installed the runner with <code class="docutils literal notranslate"><span class
 <h2>How to upgrade the runner<a class="headerlink" href="#how-to-upgrade-the-runner" title="Link to this heading"></a></h2>
 <ul>
 <li><p><strong>Published image</strong> (<code class="docutils literal notranslate"><span class="pre">public.ecr.aws/e2b2x4l7/celery-cloud/lambda-runner</span></code>):
-nothing to do, the 0.3 images install the extra (and <code class="docutils literal notranslate"><span class="pre">msgpack</span></code> and <code class="docutils literal notranslate"><span class="pre">yaml</span></code>).</p></li>
+nothing changes for the tags already published; each one contains its own copy of
+the package with all its dependencies. <strong>There is no 0.3.0 image yet</strong>: to run
+0.3.0, build the image from the repository <code class="docutils literal notranslate"><span class="pre">Dockerfile</span></code>, which installs the
+<code class="docutils literal notranslate"><span class="pre">lambda</span></code>, <code class="docutils literal notranslate"><span class="pre">msgpack</span></code> and <code class="docutils literal notranslate"><span class="pre">yaml</span></code> extras (see “Build the base image yourself”
+in <a class="reference internal" href="infrastructure/runner-image.html"><span class="doc">Runner image (ECR)</span></a>).</p></li>
 <li><p><strong>requirements.txt / pyproject.toml</strong>: replace <code class="docutils literal notranslate"><span class="pre">celery-cloud</span></code> with
 <code class="docutils literal notranslate"><span class="pre">celery-cloud[lambda]</span></code>:</p>
 <div class="highlight-text notranslate"><div class="highlight"><pre><span></span>celery-cloud[lambda]&gt;=0.3,&lt;0.4

@@ -19,6 +19,12 @@ There is **no** ``latest`` tag, and published tags can be older than the version
 PyPI: check that the tag you use contains the behaviour described here. If in doubt,
 build your own image from the repository (``Dockerfile`` at its root).
 
+.. note::
+
+   No image of 0.2.0 or 0.3.0 has been published yet: the published tags are older
+   (0.1.x) and lack the fixes and features of those versions. Until a newer tag
+   appears, build the image yourself (below).
+
 Create your repository
 ----------------------
 
