@@ -1,0 +1,218 @@
+
+
+<!DOCTYPE html>
+<html class="writer-html5" lang="en" data-content_root="./">
+<head>
+  <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Upgrading to 0.3 &mdash; Celery Cloud 0.3.0</title>
+      <link rel="stylesheet" type="text/css" href="_static/pygments.css?v=b86133f3" />
+      <link rel="stylesheet" type="text/css" href="_static/css/theme.css?v=9edc463e" />
+      <link rel="stylesheet" type="text/css" href="_static/copybutton.css?v=76b2166b" />
+
+  
+    <link rel="canonical" href="/celery-cloud/upgrading.html" />
+      <script src="_static/jquery.js?v=5d32c60e"></script>
+      <script src="_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
+      <script src="_static/documentation_options.js?v=e259d695"></script>
+      <script src="_static/doctools.js?v=fd6eb6e6"></script>
+      <script src="_static/sphinx_highlight.js?v=6ffebe34"></script>
+      <script src="_static/clipboard.min.js?v=a7894cd8"></script>
+      <script src="_static/copybutton.js?v=f281be69"></script>
+    <script src="_static/js/theme.js"></script>
+    <link rel="index" title="Index" href="genindex.html" />
+    <link rel="search" title="Search" href="search.html" />
+    <link rel="next" title="Configuration" href="configuration.html" />
+    <link rel="prev" title="Installation" href="installation.html" /> 
+</head>
+
+<body class="wy-body-for-nav"> 
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side">
+      <div class="wy-side-scroll">
+        <div class="wy-side-nav-search"  style="background: #2980B9" >
+
+          
+          
+          <a href="index.html" class="icon icon-home">
+            Celery Cloud
+          </a>
+<div role="search">
+  <form id="rtd-search-form" class="wy-form" action="search.html" method="get">
+    <input type="text" name="q" placeholder="Search docs" aria-label="Search docs" />
+    <input type="hidden" name="check_keywords" value="yes" />
+    <input type="hidden" name="area" value="default" />
+  </form>
+</div>
+        </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Navigation menu">
+              <p class="caption" role="heading"><span class="caption-text">Getting Started</span></p>
+<ul class="current">
+<li class="toctree-l1"><a class="reference internal" href="installation.html">Installation</a></li>
+<li class="toctree-l1 current"><a class="current reference internal" href="#">Upgrading to 0.3</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="#what-changed">What changed</a></li>
+<li class="toctree-l2"><a class="reference internal" href="#how-to-upgrade-the-runner">How to upgrade the runner</a></li>
+<li class="toctree-l2"><a class="reference internal" href="#if-you-do-not-upgrade">If you do not upgrade</a></li>
+<li class="toctree-l2"><a class="reference internal" href="#unchanged">Unchanged</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="configuration.html">Configuration</a></li>
+<li class="toctree-l1"><a class="reference internal" href="concepts.html">Concepts and behaviour</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">User Guide</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="user-guide.html">User Guide</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">ECS workers</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="ecs-workers.html">Celery workers on ECS</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Infrastructure</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="infrastructure.html">Infrastructure</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Reference</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="api.html">API Reference</a></li>
+</ul>
+
+        </div>
+      </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="Mobile navigation menu"  style="background: #2980B9" >
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="index.html">Celery Cloud</a>
+      </nav>
+
+      <div class="wy-nav-content">
+        <div class="rst-content">
+          <div role="navigation" aria-label="Page navigation">
+  <ul class="wy-breadcrumbs">
+      <li><a href="index.html" class="icon icon-home" aria-label="Home"></a></li>
+      <li class="breadcrumb-item active">Upgrading to 0.3</li>
+      <li class="wy-breadcrumbs-aside">
+            <a href="_sources/upgrading.rst.txt" rel="nofollow"> View page source</a>
+      </li>
+  </ul>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+           <div itemprop="articleBody">
+             
+  <section id="upgrading-to-0-3">
+<h1>Upgrading to 0.3<a class="headerlink" href="#upgrading-to-0-3" title="Link to this heading"></a></h1>
+<p>0.3.0 splits <code class="docutils literal notranslate"><span class="pre">celery-cloud</span></code> into a core and two extras, and adds a toolkit for
+Celery workers on ECS. The Lambda runner itself does not change: its behaviour,
+settings and messages are the same as in 0.2.</p>
+<section id="what-changed">
+<h2>What changed<a class="headerlink" href="#what-changed" title="Link to this heading"></a></h2>
+<table class="docutils align-default">
+<colgroup>
+<col style="width: 35.0%" />
+<col style="width: 30.0%" />
+<col style="width: 35.0%" />
+</colgroup>
+<thead>
+<tr class="row-odd"><th class="head"><p>You install</p></th>
+<th class="head"><p>0.2</p></th>
+<th class="head"><p>0.3</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">pip</span> <span class="pre">install</span> <span class="pre">celery-cloud</span></code></p></td>
+<td><p>The Lambda runner and all its dependencies</p></td>
+<td><p>Only the core: <code class="docutils literal notranslate"><span class="pre">&#64;task</span></code>, exceptions, protocol, client helpers, queue metrics</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">pip</span> <span class="pre">install</span> <span class="pre">&quot;celery-cloud[lambda]&quot;</span></code></p></td>
+<td><p>(did not exist)</p></td>
+<td><p>The Lambda runner, as in 0.2</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">pip</span> <span class="pre">install</span> <span class="pre">&quot;celery-cloud[ecs]&quot;</span></code></p></td>
+<td><p>(did not exist)</p></td>
+<td><p>Celery 5.5+ and the ECS worker toolkit (<a class="reference internal" href="ecs-workers.html"><span class="doc">Celery workers on ECS</span></a>)</p></td>
+</tr>
+</tbody>
+</table>
+<p>Why: a Celery worker on ECS, a client application or a small metrics function do
+not need PynamoDB, loguru or the circuit breaker of the runner, and the runner does
+not need Celery. Each installation now carries only what it uses.</p>
+<p>Python has no “default extras”, so the change cannot be made compatible: whoever
+installed the runner with <code class="docutils literal notranslate"><span class="pre">pip</span> <span class="pre">install</span> <span class="pre">celery-cloud</span></code> has to add <code class="docutils literal notranslate"><span class="pre">[lambda]</span></code>.</p>
+</section>
+<section id="how-to-upgrade-the-runner">
+<h2>How to upgrade the runner<a class="headerlink" href="#how-to-upgrade-the-runner" title="Link to this heading"></a></h2>
+<ul>
+<li><p><strong>Published image</strong> (<code class="docutils literal notranslate"><span class="pre">public.ecr.aws/e2b2x4l7/celery-cloud/lambda-runner</span></code>):
+nothing to do, the 0.3 images install the extra (and <code class="docutils literal notranslate"><span class="pre">msgpack</span></code> and <code class="docutils literal notranslate"><span class="pre">yaml</span></code>).</p></li>
+<li><p><strong>requirements.txt / pyproject.toml</strong>: replace <code class="docutils literal notranslate"><span class="pre">celery-cloud</span></code> with
+<code class="docutils literal notranslate"><span class="pre">celery-cloud[lambda]</span></code>:</p>
+<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>celery-cloud[lambda]&gt;=0.3,&lt;0.4
+</pre></div>
+</div>
+</li>
+<li><p><strong>uv</strong>:</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>uv<span class="w"> </span>remove<span class="w"> </span>celery-cloud<span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span>uv<span class="w"> </span>add<span class="w"> </span><span class="s2">"celery-cloud[lambda]"</span>
+</pre></div>
+</div>
+</li>
+<li><p><strong>Your own Dockerfile</strong> that runs <code class="docutils literal notranslate"><span class="pre">pip</span> <span class="pre">install</span> <span class="pre">celery-cloud</span></code>: add the extra;
+if it exports a lock file with <code class="docutils literal notranslate"><span class="pre">uv</span> <span class="pre">export</span></code>, add <code class="docutils literal notranslate"><span class="pre">--extra</span> <span class="pre">lambda</span></code>.</p></li>
+</ul>
+</section>
+<section id="if-you-do-not-upgrade">
+<h2>If you do not upgrade<a class="headerlink" href="#if-you-do-not-upgrade" title="Link to this heading"></a></h2>
+<p>The runner fails when it is imported, before handling any message, with:</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="ne">ImportError</span><span class="p">:</span> <span class="n">The</span> <span class="n">Lambda</span> <span class="n">runner</span> <span class="n">needs</span> <span class="n">the</span> <span class="s1">'lambda'</span> <span class="n">extra</span> <span class="p">(</span><span class="n">missing</span> <span class="n">module</span>
+<span class="s1">'pynamodb'</span><span class="p">):</span> <span class="n">pip</span> <span class="n">install</span> <span class="s1">'celery-cloud[lambda]'</span>
+</pre></div>
+</div>
+<p>To stay on the previous behaviour until you can change the installation, pin
+<code class="docutils literal notranslate"><span class="pre">celery-cloud&lt;0.3</span></code>.</p>
+</section>
+<section id="unchanged">
+<h2>Unchanged<a class="headerlink" href="#unchanged" title="Link to this heading"></a></h2>
+<ul class="simple">
+<li><p>Client applications: they never needed <code class="docutils literal notranslate"><span class="pre">celery-cloud</span></code>; those that use
+<a class="reference internal" href="api/client.html#celery_cloud.client.install" title="celery_cloud.client.install"><code class="xref py py-func docutils literal notranslate"><span class="pre">celery_cloud.client.install()</span></code></a> keep working with the core.</p></li>
+<li><p>Task code: <code class="docutils literal notranslate"><span class="pre">from</span> <span class="pre">celery_cloud</span> <span class="pre">import</span> <span class="pre">task,</span> <span class="pre">Retry,</span> <span class="pre">Ignore,</span> <span class="pre">Reject</span></code> is part of the
+core. Tasks that log with <code class="docutils literal notranslate"><span class="pre">celery_cloud.logging.logger</span></code> run inside the runner,
+which has the <code class="docutils literal notranslate"><span class="pre">lambda</span></code> extra.</p></li>
+<li><p>Environment variables, the DynamoDB item format and the published Terraform
+modules.</p></li>
+</ul>
+</section>
+</section>
+
+
+           </div>
+          </div>
+          <footer><div class="rst-footer-buttons" role="navigation" aria-label="Footer">
+        <a href="installation.html" class="btn btn-neutral float-left" title="Installation" accesskey="p" rel="prev"><span class="fa fa-arrow-circle-left" aria-hidden="true"></span> Previous</a>
+        <a href="configuration.html" class="btn btn-neutral float-right" title="Configuration" accesskey="n" rel="next">Next <span class="fa fa-arrow-circle-right" aria-hidden="true"></span></a>
+    </div>
+
+  <hr/>
+
+  <div role="contentinfo">
+    <p>&#169; Copyright 2025, impalah.</p>
+  </div>
+
+  Built with <a href="https://www.sphinx-doc.org/">Sphinx</a> using a
+    <a href="https://github.com/readthedocs/sphinx_rtd_theme">theme</a>
+    provided by <a href="https://readthedocs.org">Read the Docs</a>.
+   
+
+</footer>
+        </div>
+      </div>
+    </section>
+  </div>
+  <script>
+      jQuery(function () {
+          SphinxRtdTheme.Navigation.enable(true);
+      });
+  </script> 
+
+</body>
+</html>

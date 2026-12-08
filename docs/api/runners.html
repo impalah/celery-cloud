@@ -6,7 +6,7 @@
   <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
 
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Lambda handler &mdash; Celery Cloud 0.2.0</title>
+  <title>Lambda handler &mdash; Celery Cloud 0.3.0</title>
       <link rel="stylesheet" type="text/css" href="../_static/pygments.css?v=b86133f3" />
       <link rel="stylesheet" type="text/css" href="../_static/css/theme.css?v=9edc463e" />
       <link rel="stylesheet" type="text/css" href="../_static/copybutton.css?v=76b2166b" />
@@ -15,7 +15,7 @@
     <link rel="canonical" href="/celery-cloud/api/runners.html" />
       <script src="../_static/jquery.js?v=5d32c60e"></script>
       <script src="../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
-      <script src="../_static/documentation_options.js?v=938c9ccc"></script>
+      <script src="../_static/documentation_options.js?v=e259d695"></script>
       <script src="../_static/doctools.js?v=fd6eb6e6"></script>
       <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
       <script src="../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -24,7 +24,7 @@
     <link rel="index" title="Index" href="../genindex.html" />
     <link rel="search" title="Search" href="../search.html" />
     <link rel="next" title="Task execution" href="strategies.html" />
-    <link rel="prev" title="Client helpers" href="client.html" /> 
+    <link rel="prev" title="Queue metrics" href="queues.html" /> 
 </head>
 
 <body class="wy-body-for-nav"> 
@@ -49,12 +49,17 @@
               <p class="caption" role="heading"><span class="caption-text">Getting Started</span></p>
 <ul>
 <li class="toctree-l1"><a class="reference internal" href="../installation.html">Installation</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../upgrading.html">Upgrading to 0.3</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../configuration.html">Configuration</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../concepts.html">Concepts and behaviour</a></li>
 </ul>
 <p class="caption" role="heading"><span class="caption-text">User Guide</span></p>
 <ul>
 <li class="toctree-l1"><a class="reference internal" href="../user-guide.html">User Guide</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">ECS workers</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../ecs-workers.html">Celery workers on ECS</a></li>
 </ul>
 <p class="caption" role="heading"><span class="caption-text">Infrastructure</span></p>
 <ul>
@@ -68,6 +73,8 @@
 <li class="toctree-l2"><a class="reference internal" href="logging.html">Logging</a></li>
 <li class="toctree-l2"><a class="reference internal" href="exceptions.html">Exceptions</a></li>
 <li class="toctree-l2"><a class="reference internal" href="client.html">Client helpers</a></li>
+<li class="toctree-l2"><a class="reference internal" href="ecs.html">ECS worker toolkit</a></li>
+<li class="toctree-l2"><a class="reference internal" href="queues.html">Queue metrics</a></li>
 <li class="toctree-l2 current"><a class="current reference internal" href="#">Lambda handler</a><ul>
 <li class="toctree-l3"><a class="reference internal" href="#celery_cloud.runners.aws_lambda.lambda_handler"><code class="docutils literal notranslate"><span class="pre">lambda_handler()</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="#celery_cloud.runners.aws_lambda.call_task"><code class="docutils literal notranslate"><span class="pre">call_task()</span></code></a></li>
@@ -160,7 +167,7 @@ The task is stopped before that, with the time limits of the message.</p></li>
            </div>
           </div>
           <footer><div class="rst-footer-buttons" role="navigation" aria-label="Footer">
-        <a href="client.html" class="btn btn-neutral float-left" title="Client helpers" accesskey="p" rel="prev"><span class="fa fa-arrow-circle-left" aria-hidden="true"></span> Previous</a>
+        <a href="queues.html" class="btn btn-neutral float-left" title="Queue metrics" accesskey="p" rel="prev"><span class="fa fa-arrow-circle-left" aria-hidden="true"></span> Previous</a>
         <a href="strategies.html" class="btn btn-neutral float-right" title="Task execution" accesskey="n" rel="next">Next <span class="fa fa-arrow-circle-right" aria-hidden="true"></span></a>
     </div>
 

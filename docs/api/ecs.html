@@ -1,0 +1,555 @@
+
+
+<!DOCTYPE html>
+<html class="writer-html5" lang="en" data-content_root="../">
+<head>
+  <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ECS worker toolkit &mdash; Celery Cloud 0.3.0</title>
+      <link rel="stylesheet" type="text/css" href="../_static/pygments.css?v=b86133f3" />
+      <link rel="stylesheet" type="text/css" href="../_static/css/theme.css?v=9edc463e" />
+      <link rel="stylesheet" type="text/css" href="../_static/copybutton.css?v=76b2166b" />
+
+  
+    <link rel="canonical" href="/celery-cloud/api/ecs.html" />
+      <script src="../_static/jquery.js?v=5d32c60e"></script>
+      <script src="../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
+      <script src="../_static/documentation_options.js?v=e259d695"></script>
+      <script src="../_static/doctools.js?v=fd6eb6e6"></script>
+      <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
+      <script src="../_static/clipboard.min.js?v=a7894cd8"></script>
+      <script src="../_static/copybutton.js?v=f281be69"></script>
+    <script src="../_static/js/theme.js"></script>
+    <link rel="index" title="Index" href="../genindex.html" />
+    <link rel="search" title="Search" href="../search.html" />
+    <link rel="next" title="Queue metrics" href="queues.html" />
+    <link rel="prev" title="Client helpers" href="client.html" /> 
+</head>
+
+<body class="wy-body-for-nav"> 
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side">
+      <div class="wy-side-scroll">
+        <div class="wy-side-nav-search"  style="background: #2980B9" >
+
+          
+          
+          <a href="../index.html" class="icon icon-home">
+            Celery Cloud
+          </a>
+<div role="search">
+  <form id="rtd-search-form" class="wy-form" action="../search.html" method="get">
+    <input type="text" name="q" placeholder="Search docs" aria-label="Search docs" />
+    <input type="hidden" name="check_keywords" value="yes" />
+    <input type="hidden" name="area" value="default" />
+  </form>
+</div>
+        </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Navigation menu">
+              <p class="caption" role="heading"><span class="caption-text">Getting Started</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../installation.html">Installation</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../upgrading.html">Upgrading to 0.3</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../configuration.html">Configuration</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../concepts.html">Concepts and behaviour</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">User Guide</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../user-guide.html">User Guide</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">ECS workers</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../ecs-workers.html">Celery workers on ECS</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Infrastructure</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../infrastructure.html">Infrastructure</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Reference</span></p>
+<ul class="current">
+<li class="toctree-l1 current"><a class="reference internal" href="../api.html">API Reference</a><ul class="current">
+<li class="toctree-l2"><a class="reference internal" href="tasks.html">Task API</a></li>
+<li class="toctree-l2"><a class="reference internal" href="signals.html">Signals</a></li>
+<li class="toctree-l2"><a class="reference internal" href="logging.html">Logging</a></li>
+<li class="toctree-l2"><a class="reference internal" href="exceptions.html">Exceptions</a></li>
+<li class="toctree-l2"><a class="reference internal" href="client.html">Client helpers</a></li>
+<li class="toctree-l2 current"><a class="current reference internal" href="#">ECS worker toolkit</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="#module-celery_cloud.ecs.config">Configuration</a><ul>
+<li class="toctree-l4"><a class="reference internal" href="#celery_cloud.ecs.config.QueueSpec"><code class="docutils literal notranslate"><span class="pre">QueueSpec</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="#celery_cloud.ecs.config.SQS_MAX_VISIBILITY_TIMEOUT"><code class="docutils literal notranslate"><span class="pre">SQS_MAX_VISIBILITY_TIMEOUT</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="#celery_cloud.ecs.config.SQS_MAX_WAIT_TIME_SECONDS"><code class="docutils literal notranslate"><span class="pre">SQS_MAX_WAIT_TIME_SECONDS</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="#celery_cloud.ecs.config.check_queue_visibility"><code class="docutils literal notranslate"><span class="pre">check_queue_visibility()</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="#celery_cloud.ecs.config.configure_sqs_worker"><code class="docutils literal notranslate"><span class="pre">configure_sqs_worker()</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="#celery_cloud.ecs.config.sqs_transport_options"><code class="docutils literal notranslate"><span class="pre">sqs_transport_options()</span></code></a></li>
+</ul>
+</li>
+<li class="toctree-l3"><a class="reference internal" href="#module-celery_cloud.ecs.heartbeat">Heartbeat and health check</a><ul>
+<li class="toctree-l4"><a class="reference internal" href="#celery_cloud.ecs.heartbeat.CONFIG_KEY"><code class="docutils literal notranslate"><span class="pre">CONFIG_KEY</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="#celery_cloud.ecs.heartbeat.DEFAULT_HEARTBEAT_INTERVAL"><code class="docutils literal notranslate"><span class="pre">DEFAULT_HEARTBEAT_INTERVAL</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="#celery_cloud.ecs.heartbeat.HeartbeatStep"><code class="docutils literal notranslate"><span class="pre">HeartbeatStep</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="#celery_cloud.ecs.heartbeat.check"><code class="docutils literal notranslate"><span class="pre">check()</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="#celery_cloud.ecs.heartbeat.install_heartbeat"><code class="docutils literal notranslate"><span class="pre">install_heartbeat()</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="#celery_cloud.ecs.heartbeat.touch"><code class="docutils literal notranslate"><span class="pre">touch()</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="#celery_cloud.ecs.healthcheck.main"><code class="docutils literal notranslate"><span class="pre">main()</span></code></a></li>
+</ul>
+</li>
+<li class="toctree-l3"><a class="reference internal" href="#module-celery_cloud.ecs.shutdown">Shutdown</a><ul>
+<li class="toctree-l4"><a class="reference internal" href="#celery_cloud.ecs.shutdown.ECS_MAX_STOP_TIMEOUT"><code class="docutils literal notranslate"><span class="pre">ECS_MAX_STOP_TIMEOUT</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="#celery_cloud.ecs.shutdown.SHUTDOWN_ENVIRONMENT"><code class="docutils literal notranslate"><span class="pre">SHUTDOWN_ENVIRONMENT</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="#celery_cloud.ecs.shutdown.shutdown_budget"><code class="docutils literal notranslate"><span class="pre">shutdown_budget()</span></code></a></li>
+</ul>
+</li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="queues.html">Queue metrics</a></li>
+<li class="toctree-l2"><a class="reference internal" href="runners.html">Lambda handler</a></li>
+<li class="toctree-l2"><a class="reference internal" href="strategies.html">Task execution</a></li>
+<li class="toctree-l2"><a class="reference internal" href="canvas.html">Workflows and built-in tasks</a></li>
+<li class="toctree-l2"><a class="reference internal" href="messaging.html">Messaging</a></li>
+<li class="toctree-l2"><a class="reference internal" href="models.html">Result backend model</a></li>
+<li class="toctree-l2"><a class="reference internal" href="serialization.html">Serialization</a></li>
+<li class="toctree-l2"><a class="reference internal" href="deadline.html">Time limits and metrics</a></li>
+<li class="toctree-l2"><a class="reference internal" href="entities.html">Entities</a></li>
+<li class="toctree-l2"><a class="reference internal" href="settings.html">Settings</a></li>
+</ul>
+</li>
+</ul>
+
+        </div>
+      </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="Mobile navigation menu"  style="background: #2980B9" >
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="../index.html">Celery Cloud</a>
+      </nav>
+
+      <div class="wy-nav-content">
+        <div class="rst-content">
+          <div role="navigation" aria-label="Page navigation">
+  <ul class="wy-breadcrumbs">
+      <li><a href="../index.html" class="icon icon-home" aria-label="Home"></a></li>
+          <li class="breadcrumb-item"><a href="../api.html">API Reference</a></li>
+      <li class="breadcrumb-item active">ECS worker toolkit</li>
+      <li class="wy-breadcrumbs-aside">
+            <a href="../_sources/api/ecs.rst.txt" rel="nofollow"> View page source</a>
+      </li>
+  </ul>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+           <div itemprop="articleBody">
+             
+  <section id="ecs-worker-toolkit">
+<h1>ECS worker toolkit<a class="headerlink" href="#ecs-worker-toolkit" title="Link to this heading"></a></h1>
+<p><code class="docutils literal notranslate"><span class="pre">celery_cloud.ecs</span></code> needs the <code class="docutils literal notranslate"><span class="pre">ecs</span></code> extra (<code class="docutils literal notranslate"><span class="pre">pip</span> <span class="pre">install</span> <span class="pre">&quot;celery-cloud[ecs]&quot;</span></code>).
+Import from the package; the submodules are documented below. See
+<a class="reference internal" href="../ecs-workers.html"><span class="doc">Celery workers on ECS</span></a> for the guides.</p>
+<p id="module-celery_cloud.ecs">Toolkit for long-running Celery workers on ECS with an SQS broker (extra <code class="docutils literal notranslate"><span class="pre">ecs</span></code>).</p>
+<p>Install it with <code class="docutils literal notranslate"><span class="pre">pip</span> <span class="pre">install</span> <span class="pre">&quot;celery-cloud[ecs]&quot;</span></code>. It only adds what a plain
+Celery worker lacks on ECS and SQS; the application, its queues and its tasks stay
+ordinary Celery code:</p>
+<ul class="simple">
+<li><p><code class="xref py py-func docutils literal notranslate"><span class="pre">configure_sqs_worker()</span></code>: merged SQS transport options and safe settings.</p></li>
+<li><p><code class="xref py py-func docutils literal notranslate"><span class="pre">check_queue_visibility()</span></code>: visibility timeout of the queues against the
+longest tasks.</p></li>
+<li><p><code class="xref py py-func docutils literal notranslate"><span class="pre">install_heartbeat()</span></code> and <code class="docutils literal notranslate"><span class="pre">python</span> <span class="pre">-m</span> <span class="pre">celery_cloud.ecs.healthcheck</span></code>: the
+container health check (<code class="docutils literal notranslate"><span class="pre">celery</span> <span class="pre">inspect</span> <span class="pre">ping</span></code> does not work with SQS).</p></li>
+<li><p><code class="xref py py-func docutils literal notranslate"><span class="pre">shutdown_budget()</span></code>: the soft shutdown that fits in the ECS <code class="docutils literal notranslate"><span class="pre">stopTimeout</span></code>.</p></li>
+</ul>
+<p>The queue metrics for autoscaling (backlog per task) are in
+<a class="reference internal" href="queues.html#module-celery_cloud.queues" title="celery_cloud.queues"><code class="xref py py-mod docutils literal notranslate"><span class="pre">celery_cloud.queues</span></code></a>, which only needs the core.</p>
+<p>Everything logs with the standard <a class="reference external" href="https://docs.python.org/3/library/logging.html#module-logging" title="(in Python v3.15)"><code class="xref py py-mod docutils literal notranslate"><span class="pre">logging</span></code></a> module (logger
+<code class="docutils literal notranslate"><span class="pre">celery_cloud.ecs</span></code>), so each project routes it to its own handlers.</p>
+<section id="module-celery_cloud.ecs.config">
+<span id="configuration"></span><h2>Configuration<a class="headerlink" href="#module-celery_cloud.ecs.config" title="Link to this heading"></a></h2>
+<p>Configuration of a Celery worker that consumes SQS queues on ECS.</p>
+<p>Two functions:</p>
+<ul class="simple">
+<li><p><a class="reference internal" href="#celery_cloud.ecs.config.sqs_transport_options" title="celery_cloud.ecs.config.sqs_transport_options"><code class="xref py py-func docutils literal notranslate"><span class="pre">sqs_transport_options()</span></code></a> merges the SQS options the worker needs into the
+<code class="docutils literal notranslate"><span class="pre">broker_transport_options</span></code> the project already has, without overwriting them.</p></li>
+<li><p><a class="reference internal" href="#celery_cloud.ecs.config.configure_sqs_worker" title="celery_cloud.ecs.config.configure_sqs_worker"><code class="xref py py-func docutils literal notranslate"><span class="pre">configure_sqs_worker()</span></code></a> applies those options and the settings that make a
+worker safe on SQS (late acknowledgement, prefetch 1, soft shutdown).</p></li>
+</ul>
+<p><a class="reference internal" href="#celery_cloud.ecs.config.check_queue_visibility" title="celery_cloud.ecs.config.check_queue_visibility"><code class="xref py py-func docutils literal notranslate"><span class="pre">check_queue_visibility()</span></code></a> compares the real <code class="docutils literal notranslate"><span class="pre">VisibilityTimeout</span></code> of each queue
+with the longest task it runs: with <code class="docutils literal notranslate"><span class="pre">predefined_queues</span></code> kombu does not create
+the queues nor send a visibility timeout when it receives, so the attribute of
+the queue itself (set in the infrastructure) is the one that counts.</p>
+<p>Example:</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="kn">from</span><span class="w"> </span><span class="nn">celery</span><span class="w"> </span><span class="kn">import</span> <span class="n">Celery</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">celery_cloud.ecs</span><span class="w"> </span><span class="kn">import</span> <span class="n">QueueSpec</span><span class="p">,</span> <span class="n">configure_sqs_worker</span>
+
+<span class="n">app</span> <span class="o">=</span> <span class="n">Celery</span><span class="p">(</span><span class="s2">"billing"</span><span class="p">)</span>
+<span class="n">configure_sqs_worker</span><span class="p">(</span>
+    <span class="n">app</span><span class="p">,</span>
+    <span class="n">region</span><span class="o">=</span><span class="s2">"eu-west-1"</span><span class="p">,</span>
+    <span class="n">queues</span><span class="o">=</span><span class="p">{</span><span class="s2">"default"</span><span class="p">:</span> <span class="n">QueueSpec</span><span class="p">(</span><span class="n">url</span><span class="o">=</span><span class="s2">"https://sqs.eu-west-1.amazonaws.com/1/default"</span><span class="p">)},</span>
+<span class="p">)</span>
+</pre></div>
+</div>
+<dl class="py class">
+<dt class="sig sig-object py" id="celery_cloud.ecs.config.QueueSpec">
+<span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">celery_cloud.ecs.config.</span></span><span class="sig-name descname"><span class="pre">QueueSpec</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="keyword-only-separator o"><abbr title="Keyword-only parameters separator (PEP 3102)"><span class="pre">*</span></abbr></span></em>, <em class="sig-param"><span class="n"><span class="pre">url</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/library/typing.html#typing.Annotated" title="(in Python v3.15)"><span class="pre">Annotated</span></a><span class="p"><span class="pre">[</span></span><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><span class="pre">str</span></a><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="pre">MinLen</span><span class="p"><span class="pre">(</span></span><span class="n"><span class="pre">min_length</span></span><span class="o"><span class="pre">=</span></span><span class="m"><span class="pre">1</span></span><span class="p"><span class="pre">)</span></span><span class="p"><span class="pre">]</span></span></span></em>, <em class="sig-param"><span class="n"><span class="pre">max_task_seconds</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/library/typing.html#typing.Annotated" title="(in Python v3.15)"><span class="pre">Annotated</span></a><span class="p"><span class="pre">[</span></span><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><span class="pre">int</span></a><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/constants.html#None" title="(in Python v3.15)"><span class="pre">None</span></a><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="pre">Gt</span><span class="p"><span class="pre">(</span></span><span class="n"><span class="pre">gt</span></span><span class="o"><span class="pre">=</span></span><span class="m"><span class="pre">0</span></span><span class="p"><span class="pre">)</span></span><span class="p"><span class="pre">]</span></span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/celery_cloud/ecs/config.html#QueueSpec"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#celery_cloud.ecs.config.QueueSpec" title="Link to this definition"></a></dt>
+<dd><p>Bases: <code class="xref py py-class docutils literal notranslate"><span class="pre">BaseModel</span></code></p>
+<p>An SQS queue consumed by the worker.</p>
+<dl class="py attribute">
+<dt class="sig sig-object py" id="celery_cloud.ecs.config.QueueSpec.max_task_seconds">
+<span class="sig-name descname"><span class="pre">max_task_seconds</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><span class="pre">int</span></a><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/constants.html#None" title="(in Python v3.15)"><span class="pre">None</span></a></span><a class="headerlink" href="#celery_cloud.ecs.config.QueueSpec.max_task_seconds" title="Link to this definition"></a></dt>
+<dd><p>Longest run of a task routed to this queue, if known. Only used by
+<a class="reference internal" href="#celery_cloud.ecs.config.check_queue_visibility" title="celery_cloud.ecs.config.check_queue_visibility"><code class="xref py py-func docutils literal notranslate"><span class="pre">check_queue_visibility()</span></code></a>; the visibility timeout itself is an
+attribute of the queue.</p>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="celery_cloud.ecs.config.QueueSpec.url">
+<span class="sig-name descname"><span class="pre">url</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><span class="pre">str</span></a></span><a class="headerlink" href="#celery_cloud.ecs.config.QueueSpec.url" title="Link to this definition"></a></dt>
+<dd><p>the worker does not create it)</p>
+<dl class="field-list simple">
+<dt class="field-odd">Type<span class="colon">:</span></dt>
+<dd class="field-odd"><p>URL of the queue (it must exist</p>
+</dd>
+</dl>
+</dd></dl>
+
+</dd></dl>
+
+<dl class="py data">
+<dt class="sig sig-object py" id="celery_cloud.ecs.config.SQS_MAX_VISIBILITY_TIMEOUT">
+<span class="sig-prename descclassname"><span class="pre">celery_cloud.ecs.config.</span></span><span class="sig-name descname"><span class="pre">SQS_MAX_VISIBILITY_TIMEOUT</span></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">43200</span></span><a class="headerlink" href="#celery_cloud.ecs.config.SQS_MAX_VISIBILITY_TIMEOUT" title="Link to this definition"></a></dt>
+<dd><p>Maximum visibility timeout of an SQS queue (12 hours)</p>
+</dd></dl>
+
+<dl class="py data">
+<dt class="sig sig-object py" id="celery_cloud.ecs.config.SQS_MAX_WAIT_TIME_SECONDS">
+<span class="sig-prename descclassname"><span class="pre">celery_cloud.ecs.config.</span></span><span class="sig-name descname"><span class="pre">SQS_MAX_WAIT_TIME_SECONDS</span></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">20</span></span><a class="headerlink" href="#celery_cloud.ecs.config.SQS_MAX_WAIT_TIME_SECONDS" title="Link to this definition"></a></dt>
+<dd><p>Maximum long polling wait of SQS</p>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="celery_cloud.ecs.config.check_queue_visibility">
+<span class="sig-prename descclassname"><span class="pre">celery_cloud.ecs.config.</span></span><span class="sig-name descname"><span class="pre">check_queue_visibility</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">app</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.celeryq.dev/en/stable/reference/celery.html#celery.Celery" title="(in Celery v5.7)"><span class="pre">Celery</span></a></span></em>, <em class="sig-param"><span class="n"><span class="pre">queues</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/library/collections.abc.html#collections.abc.Mapping" title="(in Python v3.15)"><span class="pre">Mapping</span></a><span class="p"><span class="pre">[</span></span><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><span class="pre">str</span></a><span class="p"><span class="pre">,</span></span><span class="w"> </span><a class="reference internal" href="#celery_cloud.ecs.config.QueueSpec" title="celery_cloud.ecs.config.QueueSpec"><span class="pre">QueueSpec</span></a><span class="p"><span class="pre">]</span></span></span></em>, <em class="sig-param"><span class="keyword-only-separator o"><abbr title="Keyword-only parameters separator (PEP 3102)"><span class="pre">*</span></abbr></span></em>, <em class="sig-param"><span class="n"><span class="pre">sqs</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/library/typing.html#typing.Any" title="(in Python v3.15)"><span class="pre">Any</span></a><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/constants.html#None" title="(in Python v3.15)"><span class="pre">None</span></a></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#list" title="(in Python v3.15)"><span class="pre">list</span></a><span class="p"><span class="pre">[</span></span><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><span class="pre">str</span></a><span class="p"><span class="pre">]</span></span></span></span><a class="reference internal" href="../_modules/celery_cloud/ecs/config.html#check_queue_visibility"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#celery_cloud.ecs.config.check_queue_visibility" title="Link to this definition"></a></dt>
+<dd><p>Compare the visibility timeout of each queue with its longest task.</p>
+<p>A message whose task runs longer than the visibility timeout of its queue
+becomes visible again while the task is still running, and another worker
+runs it a second time. The longest task of a queue is its
+<a class="reference internal" href="#celery_cloud.ecs.config.QueueSpec.max_task_seconds" title="celery_cloud.ecs.config.QueueSpec.max_task_seconds"><code class="xref py py-attr docutils literal notranslate"><span class="pre">QueueSpec.max_task_seconds</span></code></a>, or else the app’s <code class="docutils literal notranslate"><span class="pre">task_time_limit</span></code>.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>app</strong> – The Celery application.</p></li>
+<li><p><strong>queues</strong> – Queue name to <a class="reference internal" href="#celery_cloud.ecs.config.QueueSpec" title="celery_cloud.ecs.config.QueueSpec"><code class="xref py py-class docutils literal notranslate"><span class="pre">QueueSpec</span></code></a>.</p></li>
+<li><p><strong>sqs</strong> – A boto3 SQS client (a new one by default).</p></li>
+</ul>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p>One message per queue at risk (also logged as warnings);
+empty when every queue is fine or nothing is known about the tasks.</p>
+</dd>
+<dt class="field-odd">Return type<span class="colon">:</span></dt>
+<dd class="field-odd"><p><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#list" title="(in Python v3.15)">list</a>[<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)">str</a>]</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="celery_cloud.ecs.config.configure_sqs_worker">
+<span class="sig-prename descclassname"><span class="pre">celery_cloud.ecs.config.</span></span><span class="sig-name descname"><span class="pre">configure_sqs_worker</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">app</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.celeryq.dev/en/stable/reference/celery.html#celery.Celery" title="(in Celery v5.7)"><span class="pre">Celery</span></a></span></em>, <em class="sig-param"><span class="keyword-only-separator o"><abbr title="Keyword-only parameters separator (PEP 3102)"><span class="pre">*</span></abbr></span></em>, <em class="sig-param"><span class="n"><span class="pre">region</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><span class="pre">str</span></a></span></em>, <em class="sig-param"><span class="n"><span class="pre">queues</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/library/collections.abc.html#collections.abc.Mapping" title="(in Python v3.15)"><span class="pre">Mapping</span></a><span class="p"><span class="pre">[</span></span><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><span class="pre">str</span></a><span class="p"><span class="pre">,</span></span><span class="w"> </span><a class="reference internal" href="#celery_cloud.ecs.config.QueueSpec" title="celery_cloud.ecs.config.QueueSpec"><span class="pre">QueueSpec</span></a><span class="p"><span class="pre">]</span></span></span></em>, <em class="sig-param"><span class="n"><span class="pre">prefetch</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><span class="pre">int</span></a></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">1</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">soft_shutdown_timeout</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><span class="pre">float</span></a><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/constants.html#None" title="(in Python v3.15)"><span class="pre">None</span></a></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">wait_time_seconds</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><span class="pre">int</span></a></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">20</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><a class="reference external" href="https://docs.python.org/3/builtins/constants.html#None" title="(in Python v3.15)"><span class="pre">None</span></a></span></span><a class="reference internal" href="../_modules/celery_cloud/ecs/config.html#configure_sqs_worker"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#celery_cloud.ecs.config.configure_sqs_worker" title="Link to this definition"></a></dt>
+<dd><p>Configure a Celery app to run as a worker of SQS queues on ECS.</p>
+<p>Sets <code class="docutils literal notranslate"><span class="pre">broker_url=&quot;sqs://&quot;</span></code> and merges the transport options (see
+<a class="reference internal" href="#celery_cloud.ecs.config.sqs_transport_options" title="celery_cloud.ecs.config.sqs_transport_options"><code class="xref py py-func docutils literal notranslate"><span class="pre">sqs_transport_options()</span></code></a>), then the settings that suit SQS: a message is
+acknowledged (deleted) only after its task finishes (<code class="docutils literal notranslate"><span class="pre">task_acks_late</span></code>),
+is given back if the worker process dies (<code class="docutils literal notranslate"><span class="pre">task_reject_on_worker_lost</span></code>),
+and each process reserves one message at a time (<code class="docutils literal notranslate"><span class="pre">worker_prefetch_multiplier</span></code>).</p>
+<p>A setting the application already changed from Celery’s default is kept,
+with a warning: the project has the last word.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>app</strong> – The Celery application.</p></li>
+<li><p><strong>region</strong> – AWS Region of the queues.</p></li>
+<li><p><strong>queues</strong> – Queue name to <a class="reference internal" href="#celery_cloud.ecs.config.QueueSpec" title="celery_cloud.ecs.config.QueueSpec"><code class="xref py py-class docutils literal notranslate"><span class="pre">QueueSpec</span></code></a>.</p></li>
+<li><p><strong>prefetch</strong> – <code class="docutils literal notranslate"><span class="pre">worker_prefetch_multiplier</span></code> (1 for long tasks).</p></li>
+<li><p><strong>soft_shutdown_timeout</strong> – Seconds the worker waits for running tasks after
+SIGTERM before giving the rest back to the queue. Use
+<a class="reference internal" href="#celery_cloud.ecs.shutdown.shutdown_budget" title="celery_cloud.ecs.shutdown.shutdown_budget"><code class="xref py py-func docutils literal notranslate"><span class="pre">shutdown_budget()</span></code></a>; it needs
+<code class="docutils literal notranslate"><span class="pre">REMAP_SIGTERM=SIGQUIT</span></code> in the environment of the container.</p></li>
+<li><p><strong>wait_time_seconds</strong> – Long polling wait, 0-20 seconds.</p></li>
+</ul>
+</dd>
+<dt class="field-even">Raises<span class="colon">:</span></dt>
+<dd class="field-even"><p><a class="reference external" href="https://docs.python.org/3/builtins/exceptions.html#ValueError" title="(in Python v3.15)"><strong>ValueError</strong></a> – The app has a broker other than SQS, or an option conflicts
+    (see <a class="reference internal" href="#celery_cloud.ecs.config.sqs_transport_options" title="celery_cloud.ecs.config.sqs_transport_options"><code class="xref py py-func docutils literal notranslate"><span class="pre">sqs_transport_options()</span></code></a>), or a value is out of range.</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="celery_cloud.ecs.config.sqs_transport_options">
+<span class="sig-prename descclassname"><span class="pre">celery_cloud.ecs.config.</span></span><span class="sig-name descname"><span class="pre">sqs_transport_options</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">existing</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/library/collections.abc.html#collections.abc.Mapping" title="(in Python v3.15)"><span class="pre">Mapping</span></a><span class="p"><span class="pre">[</span></span><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><span class="pre">str</span></a><span class="p"><span class="pre">,</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/library/typing.html#typing.Any" title="(in Python v3.15)"><span class="pre">Any</span></a><span class="p"><span class="pre">]</span></span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/constants.html#None" title="(in Python v3.15)"><span class="pre">None</span></a></span></em>, <em class="sig-param"><span class="keyword-only-separator o"><abbr title="Keyword-only parameters separator (PEP 3102)"><span class="pre">*</span></abbr></span></em>, <em class="sig-param"><span class="n"><span class="pre">region</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><span class="pre">str</span></a></span></em>, <em class="sig-param"><span class="n"><span class="pre">queues</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/library/collections.abc.html#collections.abc.Mapping" title="(in Python v3.15)"><span class="pre">Mapping</span></a><span class="p"><span class="pre">[</span></span><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><span class="pre">str</span></a><span class="p"><span class="pre">,</span></span><span class="w"> </span><a class="reference internal" href="#celery_cloud.ecs.config.QueueSpec" title="celery_cloud.ecs.config.QueueSpec"><span class="pre">QueueSpec</span></a><span class="p"><span class="pre">]</span></span></span></em>, <em class="sig-param"><span class="n"><span class="pre">wait_time_seconds</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><span class="pre">int</span></a></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">20</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#dict" title="(in Python v3.15)"><span class="pre">dict</span></a><span class="p"><span class="pre">[</span></span><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><span class="pre">str</span></a><span class="p"><span class="pre">,</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/library/typing.html#typing.Any" title="(in Python v3.15)"><span class="pre">Any</span></a><span class="p"><span class="pre">]</span></span></span></span><a class="reference internal" href="../_modules/celery_cloud/ecs/config.html#sqs_transport_options"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#celery_cloud.ecs.config.sqs_transport_options" title="Link to this definition"></a></dt>
+<dd><p>Merge the SQS transport options of a worker into the existing ones.</p>
+<p>Nothing that <code class="docutils literal notranslate"><span class="pre">existing</span></code> already has is lost: other keys are kept, and the
+queues are merged one by one into <code class="docutils literal notranslate"><span class="pre">predefined_queues</span></code> (a queue entry keeps
+its other keys, such as <code class="docutils literal notranslate"><span class="pre">backoff_policy</span></code>). <code class="docutils literal notranslate"><span class="pre">wait_time_seconds</span></code> is only
+set when absent.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>existing</strong> – The current <code class="docutils literal notranslate"><span class="pre">broker_transport_options</span></code> (not modified).</p></li>
+<li><p><strong>region</strong> – AWS Region of the queues.</p></li>
+<li><p><strong>queues</strong> – Queue name (as Celery routes to it) to <a class="reference internal" href="#celery_cloud.ecs.config.QueueSpec" title="celery_cloud.ecs.config.QueueSpec"><code class="xref py py-class docutils literal notranslate"><span class="pre">QueueSpec</span></code></a>.</p></li>
+<li><p><strong>wait_time_seconds</strong> – Long polling wait, 0-20 seconds.</p></li>
+</ul>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p>The merged options.</p>
+</dd>
+<dt class="field-odd">Return type<span class="colon">:</span></dt>
+<dd class="field-odd"><p><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#dict" title="(in Python v3.15)">dict</a>[<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)">str</a>, Any]</p>
+</dd>
+<dt class="field-even">Raises<span class="colon">:</span></dt>
+<dd class="field-even"><p><a class="reference external" href="https://docs.python.org/3/builtins/exceptions.html#ValueError" title="(in Python v3.15)"><strong>ValueError</strong></a> – <code class="docutils literal notranslate"><span class="pre">existing</span></code> has another region, a queue with another URL, or
+    <code class="docutils literal notranslate"><span class="pre">wait_time_seconds</span></code> is out of range.</p>
+</dd>
+</dl>
+</dd></dl>
+
+</section>
+<section id="module-celery_cloud.ecs.heartbeat">
+<span id="heartbeat-and-health-check"></span><h2>Heartbeat and health check<a class="headerlink" href="#module-celery_cloud.ecs.heartbeat" title="Link to this heading"></a></h2>
+<p>Health of a worker for the <code class="docutils literal notranslate"><span class="pre">healthCheck</span></code> of an ECS container.</p>
+<p><code class="docutils literal notranslate"><span class="pre">celery</span> <span class="pre">inspect</span> <span class="pre">ping</span></code> does not work with SQS: the broker has no broadcast, so
+there is no remote control to answer it. Instead, a bootstep of the consumer
+touches a file every few seconds and the container health check
+(<code class="docutils literal notranslate"><span class="pre">python</span> <span class="pre">-m</span> <span class="pre">celery_cloud.ecs.healthcheck</span></code>) fails when the file is too old.</p>
+<p>The file is touched by a timer of the consumer itself, not by a separate thread:
+if the consumer loop hangs, the file stops being updated and ECS replaces the
+task. It is created when the consumer starts and deleted when it stops, so a
+worker that is shutting down is not reported as healthy.</p>
+<p>Example:</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="kn">from</span><span class="w"> </span><span class="nn">celery_cloud.ecs</span><span class="w"> </span><span class="kn">import</span> <span class="n">install_heartbeat</span>
+
+<span class="n">install_heartbeat</span><span class="p">(</span><span class="n">app</span><span class="p">)</span>  <span class="c1"># /tmp/celery-heartbeat, every 15 s</span>
+</pre></div>
+</div>
+<dl class="py data">
+<dt class="sig sig-object py" id="celery_cloud.ecs.heartbeat.CONFIG_KEY">
+<span class="sig-prename descclassname"><span class="pre">celery_cloud.ecs.heartbeat.</span></span><span class="sig-name descname"><span class="pre">CONFIG_KEY</span></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">'celery_cloud_heartbeat'</span></span><a class="headerlink" href="#celery_cloud.ecs.heartbeat.CONFIG_KEY" title="Link to this definition"></a></dt>
+<dd><p>Key of the app configuration that holds the heartbeat settings</p>
+</dd></dl>
+
+<dl class="py data">
+<dt class="sig sig-object py" id="celery_cloud.ecs.heartbeat.DEFAULT_HEARTBEAT_INTERVAL">
+<span class="sig-prename descclassname"><span class="pre">celery_cloud.ecs.heartbeat.</span></span><span class="sig-name descname"><span class="pre">DEFAULT_HEARTBEAT_INTERVAL</span></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">15.0</span></span><a class="headerlink" href="#celery_cloud.ecs.heartbeat.DEFAULT_HEARTBEAT_INTERVAL" title="Link to this definition"></a></dt>
+<dd><p>Default seconds between two touches of the file</p>
+</dd></dl>
+
+<dl class="py class">
+<dt class="sig sig-object py" id="celery_cloud.ecs.heartbeat.HeartbeatStep">
+<span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">celery_cloud.ecs.heartbeat.</span></span><span class="sig-name descname"><span class="pre">HeartbeatStep</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">parent</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/library/typing.html#typing.Any" title="(in Python v3.15)"><span class="pre">Any</span></a></span></em>, <em class="sig-param"><span class="o"><span class="pre">**</span></span><span class="n"><span class="pre">kwargs</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/library/typing.html#typing.Any" title="(in Python v3.15)"><span class="pre">Any</span></a></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/celery_cloud/ecs/heartbeat.html#HeartbeatStep"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#celery_cloud.ecs.heartbeat.HeartbeatStep" title="Link to this definition"></a></dt>
+<dd><p>Bases: <a class="reference external" href="https://docs.celeryq.dev/en/stable/reference/celery.bootsteps.html#celery.bootsteps.StartStopStep" title="(in Celery v5.7)"><code class="xref py py-class docutils literal notranslate"><span class="pre">StartStopStep</span></code></a></p>
+<p>Consumer bootstep that touches the heartbeat file from the consumer timer.</p>
+<dl class="py method">
+<dt class="sig sig-object py" id="celery_cloud.ecs.heartbeat.HeartbeatStep.__init__">
+<span class="sig-name descname"><span class="pre">__init__</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">parent</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/library/typing.html#typing.Any" title="(in Python v3.15)"><span class="pre">Any</span></a></span></em>, <em class="sig-param"><span class="o"><span class="pre">**</span></span><span class="n"><span class="pre">kwargs</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/library/typing.html#typing.Any" title="(in Python v3.15)"><span class="pre">Any</span></a></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><a class="reference external" href="https://docs.python.org/3/builtins/constants.html#None" title="(in Python v3.15)"><span class="pre">None</span></a></span></span><a class="reference internal" href="../_modules/celery_cloud/ecs/heartbeat.html#HeartbeatStep.__init__"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#celery_cloud.ecs.heartbeat.HeartbeatStep.__init__" title="Link to this definition"></a></dt>
+<dd></dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="celery_cloud.ecs.heartbeat.HeartbeatStep.shutdown">
+<span class="sig-name descname"><span class="pre">shutdown</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">parent</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/library/typing.html#typing.Any" title="(in Python v3.15)"><span class="pre">Any</span></a></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><a class="reference external" href="https://docs.python.org/3/builtins/constants.html#None" title="(in Python v3.15)"><span class="pre">None</span></a></span></span><a class="reference internal" href="../_modules/celery_cloud/ecs/heartbeat.html#HeartbeatStep.shutdown"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#celery_cloud.ecs.heartbeat.HeartbeatStep.shutdown" title="Link to this definition"></a></dt>
+<dd><p>Same as <a class="reference internal" href="#celery_cloud.ecs.heartbeat.HeartbeatStep.stop" title="celery_cloud.ecs.heartbeat.HeartbeatStep.stop"><code class="xref py py-meth docutils literal notranslate"><span class="pre">stop()</span></code></a>.</p>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="celery_cloud.ecs.heartbeat.HeartbeatStep.start">
+<span class="sig-name descname"><span class="pre">start</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">parent</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/library/typing.html#typing.Any" title="(in Python v3.15)"><span class="pre">Any</span></a></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><a class="reference external" href="https://docs.python.org/3/builtins/constants.html#None" title="(in Python v3.15)"><span class="pre">None</span></a></span></span><a class="reference internal" href="../_modules/celery_cloud/ecs/heartbeat.html#HeartbeatStep.start"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#celery_cloud.ecs.heartbeat.HeartbeatStep.start" title="Link to this definition"></a></dt>
+<dd><p>Touch the file now and then every <code class="docutils literal notranslate"><span class="pre">interval</span></code> seconds.</p>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="celery_cloud.ecs.heartbeat.HeartbeatStep.stop">
+<span class="sig-name descname"><span class="pre">stop</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">parent</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/library/typing.html#typing.Any" title="(in Python v3.15)"><span class="pre">Any</span></a></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><a class="reference external" href="https://docs.python.org/3/builtins/constants.html#None" title="(in Python v3.15)"><span class="pre">None</span></a></span></span><a class="reference internal" href="../_modules/celery_cloud/ecs/heartbeat.html#HeartbeatStep.stop"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#celery_cloud.ecs.heartbeat.HeartbeatStep.stop" title="Link to this definition"></a></dt>
+<dd><p>Stop touching the file and delete it.</p>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="celery_cloud.ecs.heartbeat.HeartbeatStep.tref">
+<span class="sig-name descname"><span class="pre">tref</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/library/typing.html#typing.Any" title="(in Python v3.15)"><span class="pre">Any</span></a></span><a class="headerlink" href="#celery_cloud.ecs.heartbeat.HeartbeatStep.tref" title="Link to this definition"></a></dt>
+<dd></dd></dl>
+
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="celery_cloud.ecs.heartbeat.check">
+<span class="sig-prename descclassname"><span class="pre">celery_cloud.ecs.heartbeat.</span></span><span class="sig-name descname"><span class="pre">check</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">path</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><span class="pre">str</span></a><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/library/pathlib.html#pathlib.Path" title="(in Python v3.15)"><span class="pre">Path</span></a></span></em>, <em class="sig-param"><span class="n"><span class="pre">max_age</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><span class="pre">float</span></a></span></em>, <em class="sig-param"><span class="n"><span class="pre">now</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><span class="pre">float</span></a><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/constants.html#None" title="(in Python v3.15)"><span class="pre">None</span></a></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><span class="pre">int</span></a></span></span><a class="reference internal" href="../_modules/celery_cloud/ecs/heartbeat.html#check"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#celery_cloud.ecs.heartbeat.check" title="Link to this definition"></a></dt>
+<dd><p>Check that the heartbeat file exists and is recent.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>path</strong> – The heartbeat file.</p></li>
+<li><p><strong>max_age</strong> – Maximum age of the file, in seconds.</p></li>
+<li><p><strong>now</strong> – The current time (<code class="docutils literal notranslate"><span class="pre">time.time()</span></code> by default; for tests).</p></li>
+</ul>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p><code class="docutils literal notranslate"><span class="pre">0</span></code> when healthy, <code class="docutils literal notranslate"><span class="pre">1</span></code> otherwise (the exit code of the check).</p>
+</dd>
+<dt class="field-odd">Return type<span class="colon">:</span></dt>
+<dd class="field-odd"><p><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)">int</a></p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="celery_cloud.ecs.heartbeat.install_heartbeat">
+<span class="sig-prename descclassname"><span class="pre">celery_cloud.ecs.heartbeat.</span></span><span class="sig-name descname"><span class="pre">install_heartbeat</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">app</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.celeryq.dev/en/stable/reference/celery.html#celery.Celery" title="(in Celery v5.7)"><span class="pre">Celery</span></a></span></em>, <em class="sig-param"><span class="n"><span class="pre">path</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><span class="pre">str</span></a></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">'/tmp/celery-heartbeat'</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">interval</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><span class="pre">float</span></a></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">15.0</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><a class="reference external" href="https://docs.python.org/3/builtins/constants.html#None" title="(in Python v3.15)"><span class="pre">None</span></a></span></span><a class="reference internal" href="../_modules/celery_cloud/ecs/heartbeat.html#install_heartbeat"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#celery_cloud.ecs.heartbeat.install_heartbeat" title="Link to this definition"></a></dt>
+<dd><p>Add the heartbeat bootstep to the consumer of the app’s workers.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>app</strong> – The Celery application.</p></li>
+<li><p><strong>path</strong> – The heartbeat file (use the same in the health check).</p></li>
+<li><p><strong>interval</strong> – Seconds between two touches. The health check’s <code class="docutils literal notranslate"><span class="pre">--max-age</span></code>
+should be at least three times this value.</p></li>
+</ul>
+</dd>
+<dt class="field-even">Raises<span class="colon">:</span></dt>
+<dd class="field-even"><p><a class="reference external" href="https://docs.python.org/3/builtins/exceptions.html#ValueError" title="(in Python v3.15)"><strong>ValueError</strong></a> – <code class="docutils literal notranslate"><span class="pre">interval</span></code> is not positive.</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="celery_cloud.ecs.heartbeat.touch">
+<span class="sig-prename descclassname"><span class="pre">celery_cloud.ecs.heartbeat.</span></span><span class="sig-name descname"><span class="pre">touch</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">path</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/library/pathlib.html#pathlib.Path" title="(in Python v3.15)"><span class="pre">Path</span></a></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><a class="reference external" href="https://docs.python.org/3/builtins/constants.html#None" title="(in Python v3.15)"><span class="pre">None</span></a></span></span><a class="reference internal" href="../_modules/celery_cloud/ecs/heartbeat.html#touch"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#celery_cloud.ecs.heartbeat.touch" title="Link to this definition"></a></dt>
+<dd><p>Create the file or update its modification time.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>path</strong> – The heartbeat file.</p>
+</dd>
+</dl>
+</dd></dl>
+
+<p id="module-celery_cloud.ecs.healthcheck">Container health check of a worker: <code class="docutils literal notranslate"><span class="pre">python</span> <span class="pre">-m</span> <span class="pre">celery_cloud.ecs.healthcheck</span></code>.</p>
+<p>Exits with 0 when the heartbeat file (see <a class="reference internal" href="#module-celery_cloud.ecs.heartbeat" title="celery_cloud.ecs.heartbeat"><code class="xref py py-mod docutils literal notranslate"><span class="pre">celery_cloud.ecs.heartbeat</span></code></a>) was
+touched less than <code class="docutils literal notranslate"><span class="pre">--max-age</span></code> seconds ago, and with 1 otherwise. Use it as the
+<code class="docutils literal notranslate"><span class="pre">healthCheck</span></code> command of the ECS container definition:</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="s2">"healthCheck"</span><span class="p">:</span> <span class="p">{</span>
+  <span class="s2">"command"</span><span class="p">:</span> <span class="p">[</span><span class="s2">"CMD"</span><span class="p">,</span> <span class="s2">"python"</span><span class="p">,</span> <span class="s2">"-m"</span><span class="p">,</span> <span class="s2">"celery_cloud.ecs.healthcheck"</span><span class="p">,</span>
+              <span class="s2">"--file"</span><span class="p">,</span> <span class="s2">"/tmp/celery-heartbeat"</span><span class="p">,</span> <span class="s2">"--max-age"</span><span class="p">,</span> <span class="s2">"60"</span><span class="p">],</span>
+  <span class="s2">"interval"</span><span class="p">:</span> <span class="mi">30</span><span class="p">,</span> <span class="s2">"timeout"</span><span class="p">:</span> <span class="mi">10</span><span class="p">,</span> <span class="s2">"retries"</span><span class="p">:</span> <span class="mi">3</span><span class="p">,</span> <span class="s2">"startPeriod"</span><span class="p">:</span> <span class="mi">60</span>
+<span class="p">}</span>
+</pre></div>
+</div>
+<dl class="py function">
+<dt class="sig sig-object py" id="celery_cloud.ecs.healthcheck.main">
+<span class="sig-prename descclassname"><span class="pre">celery_cloud.ecs.healthcheck.</span></span><span class="sig-name descname"><span class="pre">main</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">argv</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/library/collections.abc.html#collections.abc.Sequence" title="(in Python v3.15)"><span class="pre">Sequence</span></a><span class="p"><span class="pre">[</span></span><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><span class="pre">str</span></a><span class="p"><span class="pre">]</span></span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/constants.html#None" title="(in Python v3.15)"><span class="pre">None</span></a></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><span class="pre">int</span></a></span></span><a class="reference internal" href="../_modules/celery_cloud/ecs/healthcheck.html#main"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#celery_cloud.ecs.healthcheck.main" title="Link to this definition"></a></dt>
+<dd><p>Run the health check.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>argv</strong> – Command line arguments (<code class="docutils literal notranslate"><span class="pre">sys.argv[1:]</span></code> by default).</p>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p>The exit code: 0 healthy, 1 unhealthy.</p>
+</dd>
+<dt class="field-odd">Return type<span class="colon">:</span></dt>
+<dd class="field-odd"><p><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)">int</a></p>
+</dd>
+</dl>
+</dd></dl>
+
+</section>
+<section id="module-celery_cloud.ecs.shutdown">
+<span id="shutdown"></span><h2>Shutdown<a class="headerlink" href="#module-celery_cloud.ecs.shutdown" title="Link to this heading"></a></h2>
+<p>Stopping a worker within the <code class="docutils literal notranslate"><span class="pre">stopTimeout</span></code> of an ECS task.</p>
+<p>ECS stops a container with <code class="docutils literal notranslate"><span class="pre">SIGTERM</span></code> and kills it with <code class="docutils literal notranslate"><span class="pre">SIGKILL</span></code> when the
+<code class="docutils literal notranslate"><span class="pre">stopTimeout</span></code> of the container definition expires (120 s at most). Celery’s
+default reaction to <code class="docutils literal notranslate"><span class="pre">SIGTERM</span></code> is the <em>warm</em> shutdown, which waits for the running
+tasks with no time limit: a long task is killed by <code class="docutils literal notranslate"><span class="pre">SIGKILL</span></code> halfway and its
+message only comes back when the visibility timeout of the queue expires.</p>
+<p>Celery 5.5 added the <em>soft</em> shutdown: with <code class="docutils literal notranslate"><span class="pre">REMAP_SIGTERM=SIGQUIT</span></code> in the
+environment, <code class="docutils literal notranslate"><span class="pre">SIGTERM</span></code> starts a cold shutdown that first waits
+<code class="docutils literal notranslate"><span class="pre">worker_soft_shutdown_timeout</span></code> seconds for the running tasks, then gives the
+unfinished ones back to the queue (kombu makes the SQS message visible again
+after <code class="docutils literal notranslate"><span class="pre">wait_time_seconds</span></code>) and exits before <code class="docutils literal notranslate"><span class="pre">SIGKILL</span></code>.</p>
+<p>A task longer than the budget is interrupted and runs again from the start in
+another worker: tasks must be idempotent or able to resume.</p>
+<p>Example:</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="kn">from</span><span class="w"> </span><span class="nn">celery_cloud.ecs</span><span class="w"> </span><span class="kn">import</span> <span class="n">configure_sqs_worker</span><span class="p">,</span> <span class="n">shutdown_budget</span>
+
+<span class="n">configure_sqs_worker</span><span class="p">(</span><span class="n">app</span><span class="p">,</span> <span class="n">region</span><span class="o">=...</span><span class="p">,</span> <span class="n">queues</span><span class="o">=...</span><span class="p">,</span>
+                     <span class="n">soft_shutdown_timeout</span><span class="o">=</span><span class="n">shutdown_budget</span><span class="p">(</span><span class="n">stop_timeout</span><span class="o">=</span><span class="mi">120</span><span class="p">))</span>
+</pre></div>
+</div>
+<dl class="py data">
+<dt class="sig sig-object py" id="celery_cloud.ecs.shutdown.ECS_MAX_STOP_TIMEOUT">
+<span class="sig-prename descclassname"><span class="pre">celery_cloud.ecs.shutdown.</span></span><span class="sig-name descname"><span class="pre">ECS_MAX_STOP_TIMEOUT</span></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">120</span></span><a class="headerlink" href="#celery_cloud.ecs.shutdown.ECS_MAX_STOP_TIMEOUT" title="Link to this definition"></a></dt>
+<dd><p>Maximum <code class="docutils literal notranslate"><span class="pre">stopTimeout</span></code> of an ECS container, in seconds</p>
+</dd></dl>
+
+<dl class="py data">
+<dt class="sig sig-object py" id="celery_cloud.ecs.shutdown.SHUTDOWN_ENVIRONMENT">
+<span class="sig-prename descclassname"><span class="pre">celery_cloud.ecs.shutdown.</span></span><span class="sig-name descname"><span class="pre">SHUTDOWN_ENVIRONMENT</span></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">{'REMAP_SIGTERM':</span> <span class="pre">'SIGQUIT'}</span></span><a class="headerlink" href="#celery_cloud.ecs.shutdown.SHUTDOWN_ENVIRONMENT" title="Link to this definition"></a></dt>
+<dd><p>Environment the worker container needs for the soft shutdown on <code class="docutils literal notranslate"><span class="pre">SIGTERM</span></code></p>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="celery_cloud.ecs.shutdown.shutdown_budget">
+<span class="sig-prename descclassname"><span class="pre">celery_cloud.ecs.shutdown.</span></span><span class="sig-name descname"><span class="pre">shutdown_budget</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">stop_timeout</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><span class="pre">int</span></a></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">30</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">margin</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><span class="pre">int</span></a></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">10</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><span class="pre">float</span></a></span></span><a class="reference internal" href="../_modules/celery_cloud/ecs/shutdown.html#shutdown_budget"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#celery_cloud.ecs.shutdown.shutdown_budget" title="Link to this definition"></a></dt>
+<dd><p>Seconds the worker may wait for running tasks after <code class="docutils literal notranslate"><span class="pre">SIGTERM</span></code>.</p>
+<p>The <code class="docutils literal notranslate"><span class="pre">stopTimeout</span></code> of the container minus a margin for giving the messages
+back and closing the connections before ECS sends <code class="docutils literal notranslate"><span class="pre">SIGKILL</span></code>.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>stop_timeout</strong> – <code class="docutils literal notranslate"><span class="pre">stopTimeout</span></code> of the container definition (ECS default 30).</p></li>
+<li><p><strong>margin</strong> – Seconds kept for the cold shutdown itself.</p></li>
+</ul>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p>The value for <code class="docutils literal notranslate"><span class="pre">worker_soft_shutdown_timeout</span></code>.</p>
+</dd>
+<dt class="field-odd">Return type<span class="colon">:</span></dt>
+<dd class="field-odd"><p><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)">float</a></p>
+</dd>
+<dt class="field-even">Raises<span class="colon">:</span></dt>
+<dd class="field-even"><p><a class="reference external" href="https://docs.python.org/3/builtins/exceptions.html#ValueError" title="(in Python v3.15)"><strong>ValueError</strong></a> – <code class="docutils literal notranslate"><span class="pre">stop_timeout</span></code> is out of the ECS range or the margin leaves
+    no time.</p>
+</dd>
+</dl>
+</dd></dl>
+
+</section>
+</section>
+
+
+           </div>
+          </div>
+          <footer><div class="rst-footer-buttons" role="navigation" aria-label="Footer">
+        <a href="client.html" class="btn btn-neutral float-left" title="Client helpers" accesskey="p" rel="prev"><span class="fa fa-arrow-circle-left" aria-hidden="true"></span> Previous</a>
+        <a href="queues.html" class="btn btn-neutral float-right" title="Queue metrics" accesskey="n" rel="next">Next <span class="fa fa-arrow-circle-right" aria-hidden="true"></span></a>
+    </div>
+
+  <hr/>
+
+  <div role="contentinfo">
+    <p>&#169; Copyright 2025, impalah.</p>
+  </div>
+
+  Built with <a href="https://www.sphinx-doc.org/">Sphinx</a> using a
+    <a href="https://github.com/readthedocs/sphinx_rtd_theme">theme</a>
+    provided by <a href="https://readthedocs.org">Read the Docs</a>.
+   
+
+</footer>
+        </div>
+      </div>
+    </section>
+  </div>
+  <script>
+      jQuery(function () {
+          SphinxRtdTheme.Navigation.enable(true);
+      });
+  </script> 
+
+</body>
+</html>

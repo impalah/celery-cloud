@@ -5,7 +5,7 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Index &mdash; Celery Cloud 0.2.0</title>
+  <title>Index &mdash; Celery Cloud 0.3.0</title>
       <link rel="stylesheet" type="text/css" href="_static/pygments.css?v=b86133f3" />
       <link rel="stylesheet" type="text/css" href="_static/css/theme.css?v=9edc463e" />
       <link rel="stylesheet" type="text/css" href="_static/copybutton.css?v=76b2166b" />
@@ -14,7 +14,7 @@
     <link rel="canonical" href="/celery-cloud/genindex.html" />
       <script src="_static/jquery.js?v=5d32c60e"></script>
       <script src="_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
-      <script src="_static/documentation_options.js?v=938c9ccc"></script>
+      <script src="_static/documentation_options.js?v=e259d695"></script>
       <script src="_static/doctools.js?v=fd6eb6e6"></script>
       <script src="_static/sphinx_highlight.js?v=6ffebe34"></script>
       <script src="_static/clipboard.min.js?v=a7894cd8"></script>
@@ -404,12 +404,17 @@ window.runMermaid = runMermaid;</script>
               <p class="caption" role="heading"><span class="caption-text">Getting Started</span></p>
 <ul>
 <li class="toctree-l1"><a class="reference internal" href="installation.html">Installation</a></li>
+<li class="toctree-l1"><a class="reference internal" href="upgrading.html">Upgrading to 0.3</a></li>
 <li class="toctree-l1"><a class="reference internal" href="configuration.html">Configuration</a></li>
 <li class="toctree-l1"><a class="reference internal" href="concepts.html">Concepts and behaviour</a></li>
 </ul>
 <p class="caption" role="heading"><span class="caption-text">User Guide</span></p>
 <ul>
 <li class="toctree-l1"><a class="reference internal" href="user-guide.html">User Guide</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">ECS workers</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="ecs-workers.html">Celery workers on ECS</a></li>
 </ul>
 <p class="caption" role="heading"><span class="caption-text">Infrastructure</span></p>
 <ul>
@@ -468,18 +473,23 @@ window.runMermaid = runMermaid;</script>
  | <a href="#S"><strong>S</strong></a>
  | <a href="#T"><strong>T</strong></a>
  | <a href="#U"><strong>U</strong></a>
+ | <a href="#V"><strong>V</strong></a>
  | <a href="#W"><strong>W</strong></a>
  
 </div>
 <h2 id="_">_</h2>
 <table style="width: 100%" class="indextable genindextable"><tr>
   <td style="width: 33%; vertical-align: top;"><ul>
-      <li><a href="api/exceptions.html#celery_cloud.exceptions.runner_base_exception.RunnerBaseException.__init__">__init__() (celery_cloud.exceptions.runner_base_exception.RunnerBaseException method)</a>
+      <li><a href="api/ecs.html#celery_cloud.ecs.heartbeat.HeartbeatStep.__init__">__init__() (celery_cloud.ecs.heartbeat.HeartbeatStep method)</a>
 
       <ul>
+        <li><a href="api/exceptions.html#celery_cloud.exceptions.runner_base_exception.RunnerBaseException.__init__">(celery_cloud.exceptions.runner_base_exception.RunnerBaseException method)</a>
+</li>
         <li><a href="api/exceptions.html#celery_cloud.exceptions.task_exceptions.Reject.__init__">(celery_cloud.exceptions.task_exceptions.Reject method)</a>
 </li>
         <li><a href="api/exceptions.html#celery_cloud.exceptions.task_exceptions.Retry.__init__">(celery_cloud.exceptions.task_exceptions.Retry method)</a>
+</li>
+        <li><a href="api/queues.html#celery_cloud.queues.QueueDepth.__init__">(celery_cloud.queues.QueueDepth method)</a>
 </li>
         <li><a href="api/strategies.html#celery_cloud.runners.task_executor.TaskExecutor.__init__">(celery_cloud.runners.task_executor.TaskExecutor method)</a>
 </li>
@@ -554,14 +564,20 @@ window.runMermaid = runMermaid;</script>
 </li>
       <li><a href="api/exceptions.html#celery_cloud.exceptions.runner_exceptions.BackendException">BackendException</a>
 </li>
+      <li><a href="api/queues.html#celery_cloud.queues.BACKLOG_METRIC">BACKLOG_METRIC (in module celery_cloud.queues)</a>
+</li>
+      <li><a href="api/queues.html#celery_cloud.queues.backlog_per_task">backlog_per_task() (in module celery_cloud.queues)</a>
+</li>
+      <li><a href="api/queues.html#celery_cloud.queues.BacklogTarget">BacklogTarget (class in celery_cloud.queues)</a>
+</li>
       <li><a href="api/tasks.html#celery_cloud.tasks.backoff_countdown">backoff_countdown() (in module celery_cloud.tasks)</a>
 </li>
+  </ul></td>
+  <td style="width: 33%; vertical-align: top;"><ul>
       <li><a href="api/entities.html#celery_cloud.entities.lambda_response.BatchItemFailure">BatchItemFailure (class in celery_cloud.entities.lambda_response)</a>
 </li>
       <li><a href="api/entities.html#celery_cloud.entities.lambda_response.LambdaResponse.batchItemFailures">batchItemFailures (celery_cloud.entities.lambda_response.LambdaResponse attribute)</a>
 </li>
-  </ul></td>
-  <td style="width: 33%; vertical-align: top;"><ul>
       <li><a href="api/tasks.html#celery_cloud.tasks.TaskOptions.bind">bind (celery_cloud.tasks.TaskOptions attribute)</a>
 </li>
       <li><a href="api/entities.html#celery_cloud.entities.sqs_entities.SQSMessage.body">body (celery_cloud.entities.sqs_entities.SQSMessage attribute)</a>
@@ -602,6 +618,41 @@ window.runMermaid = runMermaid;</script>
 
       <ul>
         <li><a href="api/deadline.html#module-celery_cloud.deadline">module</a>
+</li>
+      </ul></li>
+      <li>
+    celery_cloud.ecs
+
+      <ul>
+        <li><a href="api/ecs.html#module-celery_cloud.ecs">module</a>
+</li>
+      </ul></li>
+      <li>
+    celery_cloud.ecs.config
+
+      <ul>
+        <li><a href="api/ecs.html#module-celery_cloud.ecs.config">module</a>
+</li>
+      </ul></li>
+      <li>
+    celery_cloud.ecs.healthcheck
+
+      <ul>
+        <li><a href="api/ecs.html#module-celery_cloud.ecs.healthcheck">module</a>
+</li>
+      </ul></li>
+      <li>
+    celery_cloud.ecs.heartbeat
+
+      <ul>
+        <li><a href="api/ecs.html#module-celery_cloud.ecs.heartbeat">module</a>
+</li>
+      </ul></li>
+      <li>
+    celery_cloud.ecs.shutdown
+
+      <ul>
+        <li><a href="api/ecs.html#module-celery_cloud.ecs.shutdown">module</a>
 </li>
       </ul></li>
       <li>
@@ -696,12 +747,21 @@ window.runMermaid = runMermaid;</script>
 </li>
       </ul></li>
       <li>
+    celery_cloud.queues
+
+      <ul>
+        <li><a href="api/queues.html#module-celery_cloud.queues">module</a>
+</li>
+      </ul></li>
+      <li>
     celery_cloud.runners.builtin_tasks
 
       <ul>
         <li><a href="api/canvas.html#module-celery_cloud.runners.builtin_tasks">module</a>
 </li>
       </ul></li>
+  </ul></td>
+  <td style="width: 33%; vertical-align: top;"><ul>
       <li>
     celery_cloud.runners.canvas
 
@@ -716,8 +776,6 @@ window.runMermaid = runMermaid;</script>
         <li><a href="api/strategies.html#module-celery_cloud.runners.lambda_strategy">module</a>
 </li>
       </ul></li>
-  </ul></td>
-  <td style="width: 33%; vertical-align: top;"><ul>
       <li>
     celery_cloud.runners.local_strategy
 
@@ -794,6 +852,10 @@ window.runMermaid = runMermaid;</script>
         <li><a href="api/tasks.html#celery_cloud.tasks.TaskRequest.chain">(celery_cloud.tasks.TaskRequest attribute)</a>
 </li>
       </ul></li>
+      <li><a href="api/ecs.html#celery_cloud.ecs.heartbeat.check">check() (in module celery_cloud.ecs.heartbeat)</a>
+</li>
+      <li><a href="api/ecs.html#celery_cloud.ecs.config.check_queue_visibility">check_queue_visibility() (in module celery_cloud.ecs.config)</a>
+</li>
       <li><a href="api/entities.html#celery_cloud.entities.task_result.TaskResult.children">children (celery_cloud.entities.task_result.TaskResult attribute)</a>
 </li>
       <li><a href="api/entities.html#celery_cloud.entities.task.Task.chord">chord (celery_cloud.entities.task.Task attribute)</a>
@@ -810,7 +872,13 @@ window.runMermaid = runMermaid;</script>
 </li>
       <li><a href="api/models.html#celery_cloud.models.canvas_model.ChordCounter.Meta">ChordCounter.Meta (class in celery_cloud.models.canvas_model)</a>
 </li>
+      <li><a href="api/queues.html#celery_cloud.queues.BacklogTarget.cluster">cluster (celery_cloud.queues.BacklogTarget attribute)</a>
+</li>
       <li><a href="api/entities.html#celery_cloud.entities.sqs_entities.Headers.compression">compression (celery_cloud.entities.sqs_entities.Headers attribute)</a>
+</li>
+      <li><a href="api/ecs.html#celery_cloud.ecs.heartbeat.CONFIG_KEY">CONFIG_KEY (in module celery_cloud.ecs.heartbeat)</a>
+</li>
+      <li><a href="api/ecs.html#celery_cloud.ecs.config.configure_sqs_worker">configure_sqs_worker() (in module celery_cloud.ecs.config)</a>
 </li>
       <li><a href="api/signals.html#celery_cloud.signals.Signal.connect">connect() (celery_cloud.signals.Signal method)</a>
 </li>
@@ -838,11 +906,15 @@ window.runMermaid = runMermaid;</script>
 </li>
       <li><a href="api/serialization.html#celery_cloud.serialization.decompress">decompress() (in module celery_cloud.serialization)</a>
 </li>
+      <li><a href="api/ecs.html#celery_cloud.ecs.heartbeat.DEFAULT_HEARTBEAT_INTERVAL">DEFAULT_HEARTBEAT_INTERVAL (in module celery_cloud.ecs.heartbeat)</a>
+</li>
       <li><a href="api/tasks.html#celery_cloud.tasks.TaskOptions.default_retry_delay">default_retry_delay (celery_cloud.tasks.TaskOptions attribute)</a>
 </li>
       <li><a href="api/messaging.html#celery_cloud.messaging.delay_message">delay_message() (in module celery_cloud.messaging)</a>
 </li>
       <li><a href="api/entities.html#celery_cloud.entities.lambda_response.DelayedTask.delay_seconds">delay_seconds (celery_cloud.entities.lambda_response.DelayedTask attribute)</a>
+</li>
+      <li><a href="api/queues.html#celery_cloud.queues.QueueDepth.delayed">delayed (celery_cloud.queues.QueueDepth attribute)</a>
 </li>
       <li><a href="api/entities.html#celery_cloud.entities.lambda_response.LambdaResponse.delayed_messages">delayed_messages (celery_cloud.entities.lambda_response.LambdaResponse attribute)</a>
 </li>
@@ -852,10 +924,10 @@ window.runMermaid = runMermaid;</script>
 </li>
       <li><a href="api/models.html#celery_cloud.models.canvas_model.ChordCounter.delete_for">delete_for() (celery_cloud.models.canvas_model.ChordCounter class method)</a>
 </li>
-      <li><a href="api/models.html#celery_cloud.models.canvas_model.delete_group">delete_group() (in module celery_cloud.models.canvas_model)</a>
-</li>
   </ul></td>
   <td style="width: 33%; vertical-align: top;"><ul>
+      <li><a href="api/models.html#celery_cloud.models.canvas_model.delete_group">delete_group() (in module celery_cloud.models.canvas_model)</a>
+</li>
       <li><a href="api/models.html#celery_cloud.models.task_model.TaskModel.delete_task">delete_task() (celery_cloud.models.task_model.TaskModel class method)</a>
 </li>
       <li><a href="api/entities.html#celery_cloud.entities.sqs_entities.Properties.delivery_info">delivery_info (celery_cloud.entities.sqs_entities.Properties attribute)</a>
@@ -888,6 +960,8 @@ window.runMermaid = runMermaid;</script>
 <h2 id="E">E</h2>
 <table style="width: 100%" class="indextable genindextable"><tr>
   <td style="width: 33%; vertical-align: top;"><ul>
+      <li><a href="api/ecs.html#celery_cloud.ecs.shutdown.ECS_MAX_STOP_TIMEOUT">ECS_MAX_STOP_TIMEOUT (in module celery_cloud.ecs.shutdown)</a>
+</li>
       <li><a href="api/deadline.html#celery_cloud.deadline.effective_limits">effective_limits() (in module celery_cloud.deadline)</a>
 </li>
       <li><a href="api/deadline.html#celery_cloud.metrics.emit">emit() (in module celery_cloud.metrics)</a>
@@ -1026,6 +1100,8 @@ window.runMermaid = runMermaid;</script>
 </li>
       <li><a href="api/entities.html#celery_cloud.entities.sqs_entities.Headers">Headers (class in celery_cloud.entities.sqs_entities)</a>
 </li>
+      <li><a href="api/ecs.html#celery_cloud.ecs.heartbeat.HeartbeatStep">HeartbeatStep (class in celery_cloud.ecs.heartbeat)</a>
+</li>
   </ul></td>
   <td style="width: 33%; vertical-align: top;"><ul>
       <li><a href="api/models.html#celery_cloud.models.canvas_model.ChordCounter.Meta.host">host (celery_cloud.models.canvas_model.ChordCounter.Meta attribute)</a>
@@ -1062,6 +1138,10 @@ window.runMermaid = runMermaid;</script>
         <li><a href="api/entities.html#celery_cloud.entities.task.Task.ignore_result">(celery_cloud.entities.task.Task attribute)</a>
 </li>
       </ul></li>
+      <li><a href="api/queues.html#celery_cloud.queues.QueueDepth.in_flight">in_flight (celery_cloud.queues.QueueDepth attribute)</a>
+</li>
+      <li><a href="api/queues.html#celery_cloud.queues.BacklogTarget.include_in_flight">include_in_flight (celery_cloud.queues.BacklogTarget attribute)</a>
+</li>
   </ul></td>
   <td style="width: 33%; vertical-align: top;"><ul>
       <li><a href="api/models.html#celery_cloud.models.canvas_model.ChordCounter.increment">increment() (celery_cloud.models.canvas_model.ChordCounter class method)</a>
@@ -1069,6 +1149,8 @@ window.runMermaid = runMermaid;</script>
       <li><a href="api/models.html#celery_cloud.models.task_model.TaskModel.insert_task">insert_task() (celery_cloud.models.task_model.TaskModel class method)</a>
 </li>
       <li><a href="api/client.html#celery_cloud.client.install">install() (in module celery_cloud.client)</a>
+</li>
+      <li><a href="api/ecs.html#celery_cloud.ecs.heartbeat.install_heartbeat">install_heartbeat() (in module celery_cloud.ecs.heartbeat)</a>
 </li>
       <li><a href="api/tasks.html#celery_cloud.tasks.TaskRequest.is_eager">is_eager (celery_cloud.tasks.TaskRequest attribute)</a>
 </li>
@@ -1134,6 +1216,8 @@ window.runMermaid = runMermaid;</script>
 <h2 id="M">M</h2>
 <table style="width: 100%" class="indextable genindextable"><tr>
   <td style="width: 33%; vertical-align: top;"><ul>
+      <li><a href="api/ecs.html#celery_cloud.ecs.healthcheck.main">main() (in module celery_cloud.ecs.healthcheck)</a>
+</li>
       <li><a href="api/models.html#celery_cloud.models.canvas_model.ChordCounter.Meta.max_pool_connections">max_pool_connections (celery_cloud.models.canvas_model.ChordCounter.Meta attribute)</a>
 
       <ul>
@@ -1152,6 +1236,8 @@ window.runMermaid = runMermaid;</script>
         <li><a href="api/models.html#celery_cloud.models.task_model.TaskModel.Meta.max_retry_attempts">(celery_cloud.models.task_model.TaskModel.Meta attribute)</a>
 </li>
       </ul></li>
+      <li><a href="api/ecs.html#celery_cloud.ecs.config.QueueSpec.max_task_seconds">max_task_seconds (celery_cloud.ecs.config.QueueSpec attribute)</a>
+</li>
       <li><a href="api/exceptions.html#celery_cloud.exceptions.task_exceptions.MaxRetriesExceededError">MaxRetriesExceededError</a>
 </li>
       <li><a href="api/entities.html#celery_cloud.entities.lambda_response.LambdaResponse.message">message (celery_cloud.entities.lambda_response.LambdaResponse attribute)</a>
@@ -1167,6 +1253,8 @@ window.runMermaid = runMermaid;</script>
       <li><a href="api/exceptions.html#celery_cloud.exceptions.runner_exceptions.MessageDecodeException">MessageDecodeException</a>
 </li>
       <li><a href="api/entities.html#celery_cloud.entities.sqs_entities.SQSRecord.messageId">messageId (celery_cloud.entities.sqs_entities.SQSRecord attribute)</a>
+</li>
+      <li><a href="api/queues.html#celery_cloud.queues.BacklogTarget.metric_name">metric_name (celery_cloud.queues.BacklogTarget attribute)</a>
 </li>
       <li><a href="api/entities.html#celery_cloud.entities.lambda_response.BatchItemFailure.model_config">model_config (celery_cloud.entities.lambda_response.BatchItemFailure attribute)</a>
 
@@ -1199,9 +1287,9 @@ window.runMermaid = runMermaid;</script>
 </li>
         <li><a href="api/entities.html#celery_cloud.entities.task_result.TaskResult.model_config">(celery_cloud.entities.task_result.TaskResult attribute)</a>
 </li>
+        <li><a href="api/queues.html#celery_cloud.queues.BacklogTarget.model_config">(celery_cloud.queues.BacklogTarget attribute)</a>
+</li>
       </ul></li>
-  </ul></td>
-  <td style="width: 33%; vertical-align: top;"><ul>
       <li>
     module
 
@@ -1209,6 +1297,16 @@ window.runMermaid = runMermaid;</script>
         <li><a href="api/client.html#module-celery_cloud.client">celery_cloud.client</a>
 </li>
         <li><a href="api/deadline.html#module-celery_cloud.deadline">celery_cloud.deadline</a>
+</li>
+        <li><a href="api/ecs.html#module-celery_cloud.ecs">celery_cloud.ecs</a>
+</li>
+        <li><a href="api/ecs.html#module-celery_cloud.ecs.config">celery_cloud.ecs.config</a>
+</li>
+        <li><a href="api/ecs.html#module-celery_cloud.ecs.healthcheck">celery_cloud.ecs.healthcheck</a>
+</li>
+        <li><a href="api/ecs.html#module-celery_cloud.ecs.heartbeat">celery_cloud.ecs.heartbeat</a>
+</li>
+        <li><a href="api/ecs.html#module-celery_cloud.ecs.shutdown">celery_cloud.ecs.shutdown</a>
 </li>
         <li><a href="api/entities.html#module-celery_cloud.entities.lambda_response">celery_cloud.entities.lambda_response</a>
 </li>
@@ -1236,6 +1334,8 @@ window.runMermaid = runMermaid;</script>
 </li>
         <li><a href="api/models.html#module-celery_cloud.models.task_model">celery_cloud.models.task_model</a>
 </li>
+        <li><a href="api/queues.html#module-celery_cloud.queues">celery_cloud.queues</a>
+</li>
         <li><a href="api/canvas.html#module-celery_cloud.runners.builtin_tasks">celery_cloud.runners.builtin_tasks</a>
 </li>
         <li><a href="api/canvas.html#module-celery_cloud.runners.canvas">celery_cloud.runners.canvas</a>
@@ -1259,6 +1359,8 @@ window.runMermaid = runMermaid;</script>
         <li><a href="api/tasks.html#module-celery_cloud.tasks">celery_cloud.tasks</a>
 </li>
       </ul></li>
+  </ul></td>
+  <td style="width: 33%; vertical-align: top;"><ul>
       <li><a href="api/entities.html#celery_cloud.entities.task_route.TaskRoute.module">module (celery_cloud.entities.task_route.TaskRoute attribute)</a>
 </li>
   </ul></td>
@@ -1281,12 +1383,16 @@ window.runMermaid = runMermaid;</script>
   <td style="width: 33%; vertical-align: top;"><ul>
       <li><a href="api/messaging.html#celery_cloud.messaging.QueueRef.named">named() (celery_cloud.messaging.QueueRef method)</a>
 </li>
+      <li><a href="api/queues.html#celery_cloud.queues.BacklogTarget.namespace">namespace (celery_cloud.queues.BacklogTarget attribute)</a>
+</li>
   </ul></td>
 </tr></table>
 
 <h2 id="O">O</h2>
 <table style="width: 100%" class="indextable genindextable"><tr>
   <td style="width: 33%; vertical-align: top;"><ul>
+      <li><a href="api/queues.html#celery_cloud.queues.oldest_message_age">oldest_message_age() (in module celery_cloud.queues)</a>
+</li>
       <li><a href="api/canvas.html#celery_cloud.runners.canvas.on_chord_part_return">on_chord_part_return() (in module celery_cloud.runners.canvas)</a>
 </li>
       <li><a href="api/tasks.html#celery_cloud.tasks.TaskOptions.on_failure">on_failure (celery_cloud.tasks.TaskOptions attribute)</a>
@@ -1315,6 +1421,8 @@ window.runMermaid = runMermaid;</script>
       </ul></li>
       <li><a href="api/messaging.html#celery_cloud.messaging.QueueRef.partition">partition (celery_cloud.messaging.QueueRef attribute)</a>
 </li>
+      <li><a href="api/queues.html#celery_cloud.queues.QueueDepth.pending">pending (celery_cloud.queues.QueueDepth property)</a>
+</li>
       <li><a href="api/entities.html#celery_cloud.entities.sqs_entities.Properties.priority">priority (celery_cloud.entities.sqs_entities.Properties attribute)</a>
 </li>
   </ul></td>
@@ -1328,6 +1436,10 @@ window.runMermaid = runMermaid;</script>
       <li><a href="api/entities.html#celery_cloud.entities.sqs_entities.SQSMessage.properties">properties (celery_cloud.entities.sqs_entities.SQSMessage attribute)</a>
 </li>
       <li><a href="api/entities.html#celery_cloud.entities.sqs_entities.Properties">Properties (class in celery_cloud.entities.sqs_entities)</a>
+</li>
+      <li><a href="api/queues.html#celery_cloud.queues.publish_backlog">publish_backlog() (in module celery_cloud.queues)</a>
+</li>
+      <li><a href="api/queues.html#celery_cloud.queues.publish_backlog_handler">publish_backlog_handler() (in module celery_cloud.queues)</a>
 </li>
   </ul></td>
 </tr></table>
@@ -1343,9 +1455,19 @@ window.runMermaid = runMermaid;</script>
         <li><a href="api/entities.html#celery_cloud.entities.task_result.TaskResult.queue">(celery_cloud.entities.task_result.TaskResult attribute)</a>
 </li>
       </ul></li>
+      <li><a href="api/queues.html#celery_cloud.queues.queue_depth">queue_depth() (in module celery_cloud.queues)</a>
+</li>
   </ul></td>
   <td style="width: 33%; vertical-align: top;"><ul>
+      <li><a href="api/queues.html#celery_cloud.queues.queue_name">queue_name() (in module celery_cloud.queues)</a>
+</li>
+      <li><a href="api/queues.html#celery_cloud.queues.BacklogTarget.queue_urls">queue_urls (celery_cloud.queues.BacklogTarget attribute)</a>
+</li>
+      <li><a href="api/queues.html#celery_cloud.queues.QueueDepth">QueueDepth (class in celery_cloud.queues)</a>
+</li>
       <li><a href="api/messaging.html#celery_cloud.messaging.QueueRef">QueueRef (class in celery_cloud.messaging)</a>
+</li>
+      <li><a href="api/ecs.html#celery_cloud.ecs.config.QueueSpec">QueueSpec (class in celery_cloud.ecs.config)</a>
 </li>
   </ul></td>
 </tr></table>
@@ -1435,6 +1557,8 @@ window.runMermaid = runMermaid;</script>
 </li>
       <li><a href="api/exceptions.html#celery_cloud.exceptions.runner_base_exception.RunnerBaseException">RunnerBaseException</a>
 </li>
+      <li><a href="api/queues.html#celery_cloud.queues.running_tasks">running_tasks() (in module celery_cloud.queues)</a>
+</li>
       <li><a href="api/tasks.html#celery_cloud.runtime.Runtime">Runtime (class in celery_cloud.runtime)</a>
 </li>
   </ul></td>
@@ -1455,11 +1579,19 @@ window.runMermaid = runMermaid;</script>
 </li>
       <li><a href="api/serialization.html#celery_cloud.serialization.SerializationError">SerializationError</a>
 </li>
+      <li><a href="api/queues.html#celery_cloud.queues.BacklogTarget.service">service (celery_cloud.queues.BacklogTarget attribute)</a>
+</li>
       <li><a href="api/tasks.html#celery_cloud.runtime.set_runtime">set_runtime() (in module celery_cloud.runtime)</a>
 </li>
       <li><a href="api/settings.html#celery_cloud.settings.Settings">Settings (class in celery_cloud.settings)</a>
 </li>
       <li><a href="api/entities.html#celery_cloud.entities.sqs_entities.Headers.shadow">shadow (celery_cloud.entities.sqs_entities.Headers attribute)</a>
+</li>
+      <li><a href="api/ecs.html#celery_cloud.ecs.heartbeat.HeartbeatStep.shutdown">shutdown() (celery_cloud.ecs.heartbeat.HeartbeatStep method)</a>
+</li>
+      <li><a href="api/ecs.html#celery_cloud.ecs.shutdown.shutdown_budget">shutdown_budget() (in module celery_cloud.ecs.shutdown)</a>
+</li>
+      <li><a href="api/ecs.html#celery_cloud.ecs.shutdown.SHUTDOWN_ENVIRONMENT">SHUTDOWN_ENVIRONMENT (in module celery_cloud.ecs.shutdown)</a>
 </li>
       <li><a href="api/signals.html#celery_cloud.signals.Signal">Signal (class in celery_cloud.signals)</a>
 </li>
@@ -1471,8 +1603,6 @@ window.runMermaid = runMermaid;</script>
 </li>
       <li><a href="api/entities.html#celery_cloud.entities.lambda_response.SkippedTask">SkippedTask (class in celery_cloud.entities.lambda_response)</a>
 </li>
-  </ul></td>
-  <td style="width: 33%; vertical-align: top;"><ul>
       <li><a href="api/entities.html#celery_cloud.entities.task.Task.soft_time_limit">soft_time_limit (celery_cloud.entities.task.Task attribute)</a>
 
       <ul>
@@ -1481,7 +1611,15 @@ window.runMermaid = runMermaid;</script>
         <li><a href="api/tasks.html#celery_cloud.tasks.TaskRequest.soft_time_limit">(celery_cloud.tasks.TaskRequest attribute)</a>
 </li>
       </ul></li>
+  </ul></td>
+  <td style="width: 33%; vertical-align: top;"><ul>
       <li><a href="api/exceptions.html#celery_cloud.exceptions.task_exceptions.SoftTimeLimitExceeded">SoftTimeLimitExceeded</a>
+</li>
+      <li><a href="api/ecs.html#celery_cloud.ecs.config.SQS_MAX_VISIBILITY_TIMEOUT">SQS_MAX_VISIBILITY_TIMEOUT (in module celery_cloud.ecs.config)</a>
+</li>
+      <li><a href="api/ecs.html#celery_cloud.ecs.config.SQS_MAX_WAIT_TIME_SECONDS">SQS_MAX_WAIT_TIME_SECONDS (in module celery_cloud.ecs.config)</a>
+</li>
+      <li><a href="api/ecs.html#celery_cloud.ecs.config.sqs_transport_options">sqs_transport_options() (in module celery_cloud.ecs.config)</a>
 </li>
       <li><a href="api/entities.html#celery_cloud.entities.sqs_entities.SQSAttributes">SQSAttributes (class in celery_cloud.entities.sqs_entities)</a>
 </li>
@@ -1495,6 +1633,8 @@ window.runMermaid = runMermaid;</script>
 </li>
       <li><a href="api/entities.html#celery_cloud.entities.sqs_entities.Headers.stamps">stamps (celery_cloud.entities.sqs_entities.Headers attribute)</a>
 </li>
+      <li><a href="api/ecs.html#celery_cloud.ecs.heartbeat.HeartbeatStep.start">start() (celery_cloud.ecs.heartbeat.HeartbeatStep method)</a>
+</li>
       <li><a href="api/entities.html#celery_cloud.entities.lambda_response.LambdaResponse.status">status (celery_cloud.entities.lambda_response.LambdaResponse attribute)</a>
 
       <ul>
@@ -1503,6 +1643,8 @@ window.runMermaid = runMermaid;</script>
         <li><a href="api/entities.html#celery_cloud.entities.task_result.TaskResult.status">(celery_cloud.entities.task_result.TaskResult attribute)</a>
 </li>
       </ul></li>
+      <li><a href="api/ecs.html#celery_cloud.ecs.heartbeat.HeartbeatStep.stop">stop() (celery_cloud.ecs.heartbeat.HeartbeatStep method)</a>
+</li>
       <li><a href="api/models.html#celery_cloud.models.task_model.TaskModel.store_result">store_result() (celery_cloud.models.task_model.TaskModel class method)</a>
 </li>
   </ul></td>
@@ -1557,10 +1699,10 @@ window.runMermaid = runMermaid;</script>
 </li>
       <li><a href="api/exceptions.html#celery_cloud.exceptions.runner_exceptions.TaskDecodeException">TaskDecodeException</a>
 </li>
-  </ul></td>
-  <td style="width: 33%; vertical-align: top;"><ul>
       <li><a href="api/exceptions.html#celery_cloud.exceptions.runner_exceptions.TaskExecutionException">TaskExecutionException</a>
 </li>
+  </ul></td>
+  <td style="width: 33%; vertical-align: top;"><ul>
       <li><a href="api/strategies.html#celery_cloud.runners.task_execution_strategy.TaskExecutionStrategy">TaskExecutionStrategy (class in celery_cloud.runners.task_execution_strategy)</a>
 </li>
       <li><a href="api/strategies.html#celery_cloud.runners.task_executor.TaskExecutor">TaskExecutor (class in celery_cloud.runners.task_executor)</a>
@@ -1599,7 +1741,11 @@ window.runMermaid = runMermaid;</script>
         <li><a href="api/models.html#celery_cloud.models.task_model.TaskModel.timestamp">(celery_cloud.models.task_model.TaskModel attribute)</a>
 </li>
       </ul></li>
+      <li><a href="api/ecs.html#celery_cloud.ecs.heartbeat.touch">touch() (in module celery_cloud.ecs.heartbeat)</a>
+</li>
       <li><a href="api/entities.html#celery_cloud.entities.task_result.TaskResult.traceback">traceback (celery_cloud.entities.task_result.TaskResult attribute)</a>
+</li>
+      <li><a href="api/ecs.html#celery_cloud.ecs.heartbeat.HeartbeatStep.tref">tref (celery_cloud.ecs.heartbeat.HeartbeatStep attribute)</a>
 </li>
       <li><a href="api/models.html#celery_cloud.models.task_model.TaskModel.ttl">ttl (celery_cloud.models.task_model.TaskModel attribute)</a>
 </li>
@@ -1619,7 +1765,17 @@ window.runMermaid = runMermaid;</script>
   <td style="width: 33%; vertical-align: top;"><ul>
       <li><a href="api/models.html#celery_cloud.models.task_model.TaskModel.update_task">update_task() (celery_cloud.models.task_model.TaskModel class method)</a>
 </li>
+      <li><a href="api/ecs.html#celery_cloud.ecs.config.QueueSpec.url">url (celery_cloud.ecs.config.QueueSpec attribute)</a>
+</li>
       <li><a href="api/messaging.html#celery_cloud.messaging.QueueRef.url">url() (celery_cloud.messaging.QueueRef method)</a>
+</li>
+  </ul></td>
+</tr></table>
+
+<h2 id="V">V</h2>
+<table style="width: 100%" class="indextable genindextable"><tr>
+  <td style="width: 33%; vertical-align: top;"><ul>
+      <li><a href="api/queues.html#celery_cloud.queues.QueueDepth.visible">visible (celery_cloud.queues.QueueDepth attribute)</a>
 </li>
   </ul></td>
 </tr></table>

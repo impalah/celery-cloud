@@ -1,11 +1,17 @@
 Celery Cloud Documentation
 ==========================
 
-**Celery workers without servers.** Celery Cloud runs your
-`Celery <https://docs.celeryq.dev>`_ tasks on AWS Lambda. Your application keeps
-using the normal Celery client; instead of operating a fleet of always-on
-workers, a Lambda function consumes the queue, executes the task and stores the
-result where Celery expects it.
+**Celery workers in the cloud.** Celery Cloud runs your
+`Celery <https://docs.celeryq.dev>`_ tasks on AWS in two ways, and your
+application keeps using the normal Celery client in both:
+
+* **The Lambda runner** (``celery-cloud[lambda]``): no workers at all. A Lambda
+  function consumes the queue, executes the task and stores the result where
+  Celery expects it.
+* **Workers on ECS** (``celery-cloud[ecs]``): ordinary Celery workers in
+  containers, with the pieces Celery lacks on ECS and SQS: safe SQS settings, a
+  container health check, a shutdown that fits the ECS stop timeout and the metric
+  to autoscale on (see :doc:`ecs-workers`).
 
 .. image:: https://img.shields.io/pypi/v/celery-cloud.svg
    :target: https://pypi.org/project/celery-cloud/
@@ -19,8 +25,38 @@ result where Celery expects it.
    :target: https://github.com/impalah/celery-cloud/blob/main/LICENSE
    :alt: License
 
-What is Celery Cloud?
----------------------
+Which one to use
+----------------
+
+.. list-table::
+   :header-rows: 1
+   :widths: 30 35 35
+
+   * - Aspect
+     - Lambda runner
+     - ECS workers
+   * - Task duration
+     - Under 15 minutes
+     - Any (hours); stops must be survivable
+   * - Cost when the queue is empty
+     - Nothing
+     - The running tasks (scale them down)
+   * - Connections (database in a VPC, SMTP...)
+     - Per invocation
+     - Persistent, prefork pools
+   * - Celery features
+     - Most of them, reimplemented (see :doc:`concepts`)
+     - All of Celery, except remote control on SQS
+   * - Install
+     - ``celery-cloud[lambda]`` or the published image
+     - ``celery-cloud[ecs]`` in your worker image
+
+Both use SQS as the broker and the same Celery client, so a project can route short
+tasks to a queue the runner consumes and long ones to a queue its ECS workers
+consume (a queue has one kind of consumer).
+
+The Lambda runner
+-----------------
 
 A classic Celery deployment needs worker processes running (and being paid for,
 patched and scaled) around the clock, even when the queue is empty. With Celery
@@ -114,6 +150,30 @@ Quick Start
 
 The :doc:`user-guide` walks through complete examples for both sides.
 
+Workers on ECS
+--------------
+
+.. mermaid::
+
+   graph LR
+       Client["Celery client<br/>(your application)"]
+       SQS["Amazon SQS<br/>(one queue per kind of task)"]
+       Worker["Celery worker on ECS<br/>celery-cloud[ecs]"]
+       Health["Health check<br/>(heartbeat file)"]
+       Pub["Backlog publisher<br/>(scheduled Lambda)"]
+       CW["CloudWatch<br/>BacklogPerTask"]
+       AS["ECS service<br/>autoscaling"]
+
+       Client -- "apply_async" --> SQS
+       SQS -- "long polling" --> Worker
+       Worker -. "touches" .-> Health
+       Pub -- "queue depth / running tasks" --> CW
+       CW -- "target tracking" --> AS
+       AS -- "tasks" --> Worker
+
+See :doc:`ecs-workers` for the configuration, the health check, the shutdown and the
+autoscaling.
+
 Contents
 --------
 
@@ -122,6 +182,7 @@ Contents
    :caption: Getting Started
 
    installation
+   upgrading
    configuration
    concepts
 
@@ -130,6 +191,12 @@ Contents
    :caption: User Guide
 
    user-guide
+
+.. toctree::
+   :maxdepth: 2
+   :caption: ECS workers
+
+   ecs-workers
 
 .. toctree::
    :maxdepth: 2

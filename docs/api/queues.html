@@ -1,0 +1,483 @@
+
+
+<!DOCTYPE html>
+<html class="writer-html5" lang="en" data-content_root="../">
+<head>
+  <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Queue metrics &mdash; Celery Cloud 0.3.0</title>
+      <link rel="stylesheet" type="text/css" href="../_static/pygments.css?v=b86133f3" />
+      <link rel="stylesheet" type="text/css" href="../_static/css/theme.css?v=9edc463e" />
+      <link rel="stylesheet" type="text/css" href="../_static/copybutton.css?v=76b2166b" />
+
+  
+    <link rel="canonical" href="/celery-cloud/api/queues.html" />
+      <script src="../_static/jquery.js?v=5d32c60e"></script>
+      <script src="../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
+      <script src="../_static/documentation_options.js?v=e259d695"></script>
+      <script src="../_static/doctools.js?v=fd6eb6e6"></script>
+      <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
+      <script src="../_static/clipboard.min.js?v=a7894cd8"></script>
+      <script src="../_static/copybutton.js?v=f281be69"></script>
+    <script src="../_static/js/theme.js"></script>
+    <link rel="index" title="Index" href="../genindex.html" />
+    <link rel="search" title="Search" href="../search.html" />
+    <link rel="next" title="Lambda handler" href="runners.html" />
+    <link rel="prev" title="ECS worker toolkit" href="ecs.html" /> 
+</head>
+
+<body class="wy-body-for-nav"> 
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side">
+      <div class="wy-side-scroll">
+        <div class="wy-side-nav-search"  style="background: #2980B9" >
+
+          
+          
+          <a href="../index.html" class="icon icon-home">
+            Celery Cloud
+          </a>
+<div role="search">
+  <form id="rtd-search-form" class="wy-form" action="../search.html" method="get">
+    <input type="text" name="q" placeholder="Search docs" aria-label="Search docs" />
+    <input type="hidden" name="check_keywords" value="yes" />
+    <input type="hidden" name="area" value="default" />
+  </form>
+</div>
+        </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Navigation menu">
+              <p class="caption" role="heading"><span class="caption-text">Getting Started</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../installation.html">Installation</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../upgrading.html">Upgrading to 0.3</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../configuration.html">Configuration</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../concepts.html">Concepts and behaviour</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">User Guide</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../user-guide.html">User Guide</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">ECS workers</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../ecs-workers.html">Celery workers on ECS</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Infrastructure</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../infrastructure.html">Infrastructure</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Reference</span></p>
+<ul class="current">
+<li class="toctree-l1 current"><a class="reference internal" href="../api.html">API Reference</a><ul class="current">
+<li class="toctree-l2"><a class="reference internal" href="tasks.html">Task API</a></li>
+<li class="toctree-l2"><a class="reference internal" href="signals.html">Signals</a></li>
+<li class="toctree-l2"><a class="reference internal" href="logging.html">Logging</a></li>
+<li class="toctree-l2"><a class="reference internal" href="exceptions.html">Exceptions</a></li>
+<li class="toctree-l2"><a class="reference internal" href="client.html">Client helpers</a></li>
+<li class="toctree-l2"><a class="reference internal" href="ecs.html">ECS worker toolkit</a></li>
+<li class="toctree-l2 current"><a class="current reference internal" href="#">Queue metrics</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="#celery_cloud.queues.BACKLOG_METRIC"><code class="docutils literal notranslate"><span class="pre">BACKLOG_METRIC</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="#celery_cloud.queues.BacklogTarget"><code class="docutils literal notranslate"><span class="pre">BacklogTarget</span></code></a><ul>
+<li class="toctree-l4"><a class="reference internal" href="#celery_cloud.queues.BacklogTarget.cluster"><code class="docutils literal notranslate"><span class="pre">BacklogTarget.cluster</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="#celery_cloud.queues.BacklogTarget.include_in_flight"><code class="docutils literal notranslate"><span class="pre">BacklogTarget.include_in_flight</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="#celery_cloud.queues.BacklogTarget.metric_name"><code class="docutils literal notranslate"><span class="pre">BacklogTarget.metric_name</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="#celery_cloud.queues.BacklogTarget.model_config"><code class="docutils literal notranslate"><span class="pre">BacklogTarget.model_config</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="#celery_cloud.queues.BacklogTarget.namespace"><code class="docutils literal notranslate"><span class="pre">BacklogTarget.namespace</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="#celery_cloud.queues.BacklogTarget.queue_urls"><code class="docutils literal notranslate"><span class="pre">BacklogTarget.queue_urls</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="#celery_cloud.queues.BacklogTarget.service"><code class="docutils literal notranslate"><span class="pre">BacklogTarget.service</span></code></a></li>
+</ul>
+</li>
+<li class="toctree-l3"><a class="reference internal" href="#celery_cloud.queues.QueueDepth"><code class="docutils literal notranslate"><span class="pre">QueueDepth</span></code></a><ul>
+<li class="toctree-l4"><a class="reference internal" href="#celery_cloud.queues.QueueDepth.__init__"><code class="docutils literal notranslate"><span class="pre">QueueDepth.__init__()</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="#celery_cloud.queues.QueueDepth.delayed"><code class="docutils literal notranslate"><span class="pre">QueueDepth.delayed</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="#celery_cloud.queues.QueueDepth.in_flight"><code class="docutils literal notranslate"><span class="pre">QueueDepth.in_flight</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="#celery_cloud.queues.QueueDepth.pending"><code class="docutils literal notranslate"><span class="pre">QueueDepth.pending</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="#celery_cloud.queues.QueueDepth.visible"><code class="docutils literal notranslate"><span class="pre">QueueDepth.visible</span></code></a></li>
+</ul>
+</li>
+<li class="toctree-l3"><a class="reference internal" href="#celery_cloud.queues.backlog_per_task"><code class="docutils literal notranslate"><span class="pre">backlog_per_task()</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="#celery_cloud.queues.oldest_message_age"><code class="docutils literal notranslate"><span class="pre">oldest_message_age()</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="#celery_cloud.queues.publish_backlog"><code class="docutils literal notranslate"><span class="pre">publish_backlog()</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="#celery_cloud.queues.publish_backlog_handler"><code class="docutils literal notranslate"><span class="pre">publish_backlog_handler()</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="#celery_cloud.queues.queue_depth"><code class="docutils literal notranslate"><span class="pre">queue_depth()</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="#celery_cloud.queues.queue_name"><code class="docutils literal notranslate"><span class="pre">queue_name()</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="#celery_cloud.queues.running_tasks"><code class="docutils literal notranslate"><span class="pre">running_tasks()</span></code></a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="runners.html">Lambda handler</a></li>
+<li class="toctree-l2"><a class="reference internal" href="strategies.html">Task execution</a></li>
+<li class="toctree-l2"><a class="reference internal" href="canvas.html">Workflows and built-in tasks</a></li>
+<li class="toctree-l2"><a class="reference internal" href="messaging.html">Messaging</a></li>
+<li class="toctree-l2"><a class="reference internal" href="models.html">Result backend model</a></li>
+<li class="toctree-l2"><a class="reference internal" href="serialization.html">Serialization</a></li>
+<li class="toctree-l2"><a class="reference internal" href="deadline.html">Time limits and metrics</a></li>
+<li class="toctree-l2"><a class="reference internal" href="entities.html">Entities</a></li>
+<li class="toctree-l2"><a class="reference internal" href="settings.html">Settings</a></li>
+</ul>
+</li>
+</ul>
+
+        </div>
+      </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="Mobile navigation menu"  style="background: #2980B9" >
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="../index.html">Celery Cloud</a>
+      </nav>
+
+      <div class="wy-nav-content">
+        <div class="rst-content">
+          <div role="navigation" aria-label="Page navigation">
+  <ul class="wy-breadcrumbs">
+      <li><a href="../index.html" class="icon icon-home" aria-label="Home"></a></li>
+          <li class="breadcrumb-item"><a href="../api.html">API Reference</a></li>
+      <li class="breadcrumb-item active">Queue metrics</li>
+      <li class="wy-breadcrumbs-aside">
+            <a href="../_sources/api/queues.rst.txt" rel="nofollow"> View page source</a>
+      </li>
+  </ul>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+           <div itemprop="articleBody">
+             
+  <section id="queue-metrics">
+<h1>Queue metrics<a class="headerlink" href="#queue-metrics" title="Link to this heading"></a></h1>
+<p><code class="docutils literal notranslate"><span class="pre">celery_cloud.queues</span></code> is part of the core (it only needs <code class="docutils literal notranslate"><span class="pre">boto3</span></code>): queue depth,
+age of the oldest message and the backlog per task that ECS worker services scale on
+(see <a class="reference internal" href="../user-guide/ecs-autoscaling.html"><span class="doc">ECS workers: autoscaling</span></a>).</p>
+<p id="module-celery_cloud.queues">Queue metrics for workers that consume SQS: depth, age and backlog per task.</p>
+<p>Part of the core (only <code class="docutils literal notranslate"><span class="pre">boto3</span></code>), so it runs anywhere: inside a worker, in a
+sidecar or in a small scheduled Lambda function that publishes the metric the ECS
+service scales on. Nothing here knows about accounts or naming conventions: queue
+URLs, cluster and service names come from the caller.</p>
+<ul class="simple">
+<li><p><a class="reference internal" href="#celery_cloud.queues.queue_depth" title="celery_cloud.queues.queue_depth"><code class="xref py py-func docutils literal notranslate"><span class="pre">queue_depth()</span></code></a> reads the counters of a queue with <code class="docutils literal notranslate"><span class="pre">GetQueueAttributes</span></code>
+(immediate). It replaces <code class="docutils literal notranslate"><span class="pre">LLEN</span></code> of a Redis broker.</p></li>
+<li><p><a class="reference internal" href="#celery_cloud.queues.oldest_message_age" title="celery_cloud.queues.oldest_message_age"><code class="xref py py-func docutils literal notranslate"><span class="pre">oldest_message_age()</span></code></a> reads <code class="docutils literal notranslate"><span class="pre">ApproximateAgeOfOldestMessage</span></code> from
+CloudWatch (<code class="docutils literal notranslate"><span class="pre">GetQueueAttributes</span></code> does not return it; the metric lags 1-5 min).</p></li>
+<li><p><a class="reference internal" href="#celery_cloud.queues.backlog_per_task" title="celery_cloud.queues.backlog_per_task"><code class="xref py py-func docutils literal notranslate"><span class="pre">backlog_per_task()</span></code></a> divides the pending messages of the queues of a service
+by its running tasks: the metric AWS recommends for scaling workers on SQS.</p></li>
+<li><p><a class="reference internal" href="#celery_cloud.queues.publish_backlog" title="celery_cloud.queues.publish_backlog"><code class="xref py py-func docutils literal notranslate"><span class="pre">publish_backlog()</span></code></a> / <a class="reference internal" href="#celery_cloud.queues.publish_backlog_handler" title="celery_cloud.queues.publish_backlog_handler"><code class="xref py py-func docutils literal notranslate"><span class="pre">publish_backlog_handler()</span></code></a> publish it to
+CloudWatch, the second as the handler of a scheduled Lambda function.</p></li>
+</ul>
+<p>Example:</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="kn">from</span><span class="w"> </span><span class="nn">celery_cloud.queues</span><span class="w"> </span><span class="kn">import</span> <span class="n">queue_depth</span>
+
+<span class="n">depth</span> <span class="o">=</span> <span class="n">queue_depth</span><span class="p">(</span><span class="s2">"https://sqs.eu-west-1.amazonaws.com/123456789012/default"</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">depth</span><span class="o">.</span><span class="n">visible</span><span class="p">,</span> <span class="n">depth</span><span class="o">.</span><span class="n">in_flight</span><span class="p">,</span> <span class="n">depth</span><span class="o">.</span><span class="n">delayed</span><span class="p">)</span>
+</pre></div>
+</div>
+<dl class="py data">
+<dt class="sig sig-object py" id="celery_cloud.queues.BACKLOG_METRIC">
+<span class="sig-prename descclassname"><span class="pre">celery_cloud.queues.</span></span><span class="sig-name descname"><span class="pre">BACKLOG_METRIC</span></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">'BacklogPerTask'</span></span><a class="headerlink" href="#celery_cloud.queues.BACKLOG_METRIC" title="Link to this definition"></a></dt>
+<dd><p>Default CloudWatch metric name of <a class="reference internal" href="#celery_cloud.queues.publish_backlog" title="celery_cloud.queues.publish_backlog"><code class="xref py py-func docutils literal notranslate"><span class="pre">publish_backlog()</span></code></a></p>
+</dd></dl>
+
+<dl class="py class">
+<dt class="sig sig-object py" id="celery_cloud.queues.BacklogTarget">
+<span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">celery_cloud.queues.</span></span><span class="sig-name descname"><span class="pre">BacklogTarget</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="keyword-only-separator o"><abbr title="Keyword-only parameters separator (PEP 3102)"><span class="pre">*</span></abbr></span></em>, <em class="sig-param"><span class="n"><span class="pre">cluster</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><span class="pre">str</span></a></span></em>, <em class="sig-param"><span class="n"><span class="pre">service</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><span class="pre">str</span></a></span></em>, <em class="sig-param"><span class="n"><span class="pre">queue_urls</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/library/typing.html#typing.Annotated" title="(in Python v3.15)"><span class="pre">Annotated</span></a><span class="p"><span class="pre">[</span></span><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#list" title="(in Python v3.15)"><span class="pre">list</span></a><span class="p"><span class="pre">[</span></span><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><span class="pre">str</span></a><span class="p"><span class="pre">]</span></span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="pre">MinLen</span><span class="p"><span class="pre">(</span></span><span class="n"><span class="pre">min_length</span></span><span class="o"><span class="pre">=</span></span><span class="m"><span class="pre">1</span></span><span class="p"><span class="pre">)</span></span><span class="p"><span class="pre">]</span></span></span></em>, <em class="sig-param"><span class="n"><span class="pre">namespace</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><span class="pre">str</span></a></span></em>, <em class="sig-param"><span class="n"><span class="pre">metric_name</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><span class="pre">str</span></a></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">'BacklogPerTask'</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">include_in_flight</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#bool" title="(in Python v3.15)"><span class="pre">bool</span></a></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">True</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/celery_cloud/queues.html#BacklogTarget"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#celery_cloud.queues.BacklogTarget" title="Link to this definition"></a></dt>
+<dd><p>Bases: <code class="xref py py-class docutils literal notranslate"><span class="pre">BaseModel</span></code></p>
+<p>One ECS service whose backlog is published (an item of the handler event).</p>
+<dl class="py attribute">
+<dt class="sig sig-object py" id="celery_cloud.queues.BacklogTarget.cluster">
+<span class="sig-name descname"><span class="pre">cluster</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><span class="pre">str</span></a></span><a class="headerlink" href="#celery_cloud.queues.BacklogTarget.cluster" title="Link to this definition"></a></dt>
+<dd><p>ECS cluster name or ARN</p>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="celery_cloud.queues.BacklogTarget.include_in_flight">
+<span class="sig-name descname"><span class="pre">include_in_flight</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#bool" title="(in Python v3.15)"><span class="pre">bool</span></a></span><a class="headerlink" href="#celery_cloud.queues.BacklogTarget.include_in_flight" title="Link to this definition"></a></dt>
+<dd><p>Count messages being processed as backlog</p>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="celery_cloud.queues.BacklogTarget.metric_name">
+<span class="sig-name descname"><span class="pre">metric_name</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><span class="pre">str</span></a></span><a class="headerlink" href="#celery_cloud.queues.BacklogTarget.metric_name" title="Link to this definition"></a></dt>
+<dd><p>CloudWatch metric name</p>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="celery_cloud.queues.BacklogTarget.model_config">
+<span class="sig-name descname"><span class="pre">model_config</span></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">{}</span></span><a class="headerlink" href="#celery_cloud.queues.BacklogTarget.model_config" title="Link to this definition"></a></dt>
+<dd><p>Configuration for the model, should be a dictionary conforming to [<cite>ConfigDict</cite>][pydantic.config.ConfigDict].</p>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="celery_cloud.queues.BacklogTarget.namespace">
+<span class="sig-name descname"><span class="pre">namespace</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><span class="pre">str</span></a></span><a class="headerlink" href="#celery_cloud.queues.BacklogTarget.namespace" title="Link to this definition"></a></dt>
+<dd><p>CloudWatch namespace of the metric</p>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="celery_cloud.queues.BacklogTarget.queue_urls">
+<span class="sig-name descname"><span class="pre">queue_urls</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#list" title="(in Python v3.15)"><span class="pre">list</span></a><span class="p"><span class="pre">[</span></span><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><span class="pre">str</span></a><span class="p"><span class="pre">]</span></span></span><a class="headerlink" href="#celery_cloud.queues.BacklogTarget.queue_urls" title="Link to this definition"></a></dt>
+<dd><p>URLs of the queues the service consumes</p>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="celery_cloud.queues.BacklogTarget.service">
+<span class="sig-name descname"><span class="pre">service</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><span class="pre">str</span></a></span><a class="headerlink" href="#celery_cloud.queues.BacklogTarget.service" title="Link to this definition"></a></dt>
+<dd><p>ECS service name or ARN</p>
+</dd></dl>
+
+</dd></dl>
+
+<dl class="py class">
+<dt class="sig sig-object py" id="celery_cloud.queues.QueueDepth">
+<span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">celery_cloud.queues.</span></span><span class="sig-name descname"><span class="pre">QueueDepth</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">visible</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><span class="pre">int</span></a></span></em>, <em class="sig-param"><span class="n"><span class="pre">in_flight</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><span class="pre">int</span></a></span></em>, <em class="sig-param"><span class="n"><span class="pre">delayed</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><span class="pre">int</span></a></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/celery_cloud/queues.html#QueueDepth"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#celery_cloud.queues.QueueDepth" title="Link to this definition"></a></dt>
+<dd><p>Bases: <a class="reference external" href="https://docs.python.org/3/builtins/functions.html#object" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">object</span></code></a></p>
+<p>The message counters of an SQS queue (all approximate, as SQS reports them).</p>
+<dl class="py method">
+<dt class="sig sig-object py" id="celery_cloud.queues.QueueDepth.__init__">
+<span class="sig-name descname"><span class="pre">__init__</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">visible</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><span class="pre">int</span></a></span></em>, <em class="sig-param"><span class="n"><span class="pre">in_flight</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><span class="pre">int</span></a></span></em>, <em class="sig-param"><span class="n"><span class="pre">delayed</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><span class="pre">int</span></a></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><a class="reference external" href="https://docs.python.org/3/builtins/constants.html#None" title="(in Python v3.15)"><span class="pre">None</span></a></span></span><a class="headerlink" href="#celery_cloud.queues.QueueDepth.__init__" title="Link to this definition"></a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="celery_cloud.queues.QueueDepth.delayed">
+<span class="sig-name descname"><span class="pre">delayed</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><span class="pre">int</span></a></span><a class="headerlink" href="#celery_cloud.queues.QueueDepth.delayed" title="Link to this definition"></a></dt>
+<dd><p>Messages not visible yet because of <code class="docutils literal notranslate"><span class="pre">DelaySeconds</span></code>
+(<code class="docutils literal notranslate"><span class="pre">ApproximateNumberOfMessagesDelayed</span></code>)</p>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="celery_cloud.queues.QueueDepth.in_flight">
+<span class="sig-name descname"><span class="pre">in_flight</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><span class="pre">int</span></a></span><a class="headerlink" href="#celery_cloud.queues.QueueDepth.in_flight" title="Link to this definition"></a></dt>
+<dd><p>Messages received and not yet deleted, that is, tasks being run
+(<code class="docutils literal notranslate"><span class="pre">ApproximateNumberOfMessagesNotVisible</span></code>)</p>
+</dd></dl>
+
+<dl class="py property">
+<dt class="sig sig-object py" id="celery_cloud.queues.QueueDepth.pending">
+<span class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">pending</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><span class="pre">int</span></a></span><a class="headerlink" href="#celery_cloud.queues.QueueDepth.pending" title="Link to this definition"></a></dt>
+<dd><p>Messages waiting plus messages being processed.</p>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="celery_cloud.queues.QueueDepth.visible">
+<span class="sig-name descname"><span class="pre">visible</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><span class="pre">int</span></a></span><a class="headerlink" href="#celery_cloud.queues.QueueDepth.visible" title="Link to this definition"></a></dt>
+<dd><p>Messages waiting to be received (<code class="docutils literal notranslate"><span class="pre">ApproximateNumberOfMessages</span></code>)</p>
+</dd></dl>
+
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="celery_cloud.queues.backlog_per_task">
+<span class="sig-prename descclassname"><span class="pre">celery_cloud.queues.</span></span><span class="sig-name descname"><span class="pre">backlog_per_task</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">queue_urls</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/library/collections.abc.html#collections.abc.Sequence" title="(in Python v3.15)"><span class="pre">Sequence</span></a><span class="p"><span class="pre">[</span></span><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><span class="pre">str</span></a><span class="p"><span class="pre">]</span></span></span></em>, <em class="sig-param"><span class="keyword-only-separator o"><abbr title="Keyword-only parameters separator (PEP 3102)"><span class="pre">*</span></abbr></span></em>, <em class="sig-param"><span class="n"><span class="pre">cluster</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><span class="pre">str</span></a></span></em>, <em class="sig-param"><span class="n"><span class="pre">service</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><span class="pre">str</span></a></span></em>, <em class="sig-param"><span class="n"><span class="pre">include_in_flight</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#bool" title="(in Python v3.15)"><span class="pre">bool</span></a></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">True</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">sqs</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/library/typing.html#typing.Any" title="(in Python v3.15)"><span class="pre">Any</span></a><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/constants.html#None" title="(in Python v3.15)"><span class="pre">None</span></a></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">ecs</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/library/typing.html#typing.Any" title="(in Python v3.15)"><span class="pre">Any</span></a><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/constants.html#None" title="(in Python v3.15)"><span class="pre">None</span></a></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><span class="pre">float</span></a></span></span><a class="reference internal" href="../_modules/celery_cloud/queues.html#backlog_per_task"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#celery_cloud.queues.backlog_per_task" title="Link to this definition"></a></dt>
+<dd><p>Compute the backlog per task of an ECS service that consumes SQS queues.</p>
+<p>The pending messages of all the queues divided by the running tasks of the
+service. With no task running it returns the whole backlog, so a scaling
+policy sees work waiting and can start the first task.</p>
+<p>Messages in flight count by default: they are tasks still running, and leaving
+them out would let the service scale in (and stop a worker) while long tasks
+are being processed. With <code class="docutils literal notranslate"><span class="pre">include_in_flight=True</span></code> choose the scaling target
+above the concurrency of one task (see the ECS autoscaling guide).</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>queue_urls</strong> – URLs of the queues the service consumes.</p></li>
+<li><p><strong>cluster</strong> – ECS cluster name or ARN.</p></li>
+<li><p><strong>service</strong> – ECS service name or ARN.</p></li>
+<li><p><strong>include_in_flight</strong> – Count messages being processed as backlog.</p></li>
+<li><p><strong>sqs</strong> – A boto3 SQS client (a new one by default).</p></li>
+<li><p><strong>ecs</strong> – A boto3 ECS client (a new one by default).</p></li>
+</ul>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p>Pending messages per running task.</p>
+</dd>
+<dt class="field-odd">Return type<span class="colon">:</span></dt>
+<dd class="field-odd"><p><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)">float</a></p>
+</dd>
+<dt class="field-even">Raises<span class="colon">:</span></dt>
+<dd class="field-even"><p><a class="reference external" href="https://docs.python.org/3/builtins/exceptions.html#ValueError" title="(in Python v3.15)"><strong>ValueError</strong></a> – No queue was given, or the service does not exist.</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="celery_cloud.queues.oldest_message_age">
+<span class="sig-prename descclassname"><span class="pre">celery_cloud.queues.</span></span><span class="sig-name descname"><span class="pre">oldest_message_age</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">queue</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><span class="pre">str</span></a></span></em>, <em class="sig-param"><span class="keyword-only-separator o"><abbr title="Keyword-only parameters separator (PEP 3102)"><span class="pre">*</span></abbr></span></em>, <em class="sig-param"><span class="n"><span class="pre">cloudwatch</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/library/typing.html#typing.Any" title="(in Python v3.15)"><span class="pre">Any</span></a><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/constants.html#None" title="(in Python v3.15)"><span class="pre">None</span></a></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">period</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><span class="pre">int</span></a></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">60</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">lookback</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><span class="pre">int</span></a></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">900</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">now</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/library/datetime.html#datetime.datetime" title="(in Python v3.15)"><span class="pre">datetime</span></a><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/constants.html#None" title="(in Python v3.15)"><span class="pre">None</span></a></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><span class="pre">float</span></a><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/constants.html#None" title="(in Python v3.15)"><span class="pre">None</span></a></span></span><a class="reference internal" href="../_modules/celery_cloud/queues.html#oldest_message_age"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#celery_cloud.queues.oldest_message_age" title="Link to this definition"></a></dt>
+<dd><p>Read the age in seconds of the oldest message of a queue from CloudWatch.</p>
+<p>SQS publishes <code class="docutils literal notranslate"><span class="pre">ApproximateAgeOfOldestMessage</span></code> every minute or so; the value
+lags a few minutes behind the queue.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>queue</strong> – Name or URL of the queue.</p></li>
+<li><p><strong>cloudwatch</strong> – A boto3 CloudWatch client (a new one by default).</p></li>
+<li><p><strong>period</strong> – Period of the datapoints, in seconds.</p></li>
+<li><p><strong>lookback</strong> – How far back to look for the latest datapoint, in seconds.</p></li>
+<li><p><strong>now</strong> – End of the time window (the current time by default; for tests).</p></li>
+</ul>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p>The latest value, or <code class="docutils literal notranslate"><span class="pre">None</span></code> when CloudWatch has no
+datapoint in the window. Never <code class="docutils literal notranslate"><span class="pre">0</span></code> by default: a made-up zero would
+silence the alarms built on it.</p>
+</dd>
+<dt class="field-odd">Return type<span class="colon">:</span></dt>
+<dd class="field-odd"><p><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)">float</a> | None</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="celery_cloud.queues.publish_backlog">
+<span class="sig-prename descclassname"><span class="pre">celery_cloud.queues.</span></span><span class="sig-name descname"><span class="pre">publish_backlog</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">namespace</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><span class="pre">str</span></a></span></em>, <em class="sig-param"><span class="keyword-only-separator o"><abbr title="Keyword-only parameters separator (PEP 3102)"><span class="pre">*</span></abbr></span></em>, <em class="sig-param"><span class="n"><span class="pre">cluster</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><span class="pre">str</span></a></span></em>, <em class="sig-param"><span class="n"><span class="pre">service</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><span class="pre">str</span></a></span></em>, <em class="sig-param"><span class="n"><span class="pre">queue_urls</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/library/collections.abc.html#collections.abc.Sequence" title="(in Python v3.15)"><span class="pre">Sequence</span></a><span class="p"><span class="pre">[</span></span><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><span class="pre">str</span></a><span class="p"><span class="pre">]</span></span></span></em>, <em class="sig-param"><span class="n"><span class="pre">metric_name</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><span class="pre">str</span></a></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">'BacklogPerTask'</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">include_in_flight</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#bool" title="(in Python v3.15)"><span class="pre">bool</span></a></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">True</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">cloudwatch</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/library/typing.html#typing.Any" title="(in Python v3.15)"><span class="pre">Any</span></a><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/constants.html#None" title="(in Python v3.15)"><span class="pre">None</span></a></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">sqs</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/library/typing.html#typing.Any" title="(in Python v3.15)"><span class="pre">Any</span></a><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/constants.html#None" title="(in Python v3.15)"><span class="pre">None</span></a></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">ecs</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/library/typing.html#typing.Any" title="(in Python v3.15)"><span class="pre">Any</span></a><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/constants.html#None" title="(in Python v3.15)"><span class="pre">None</span></a></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><span class="pre">float</span></a></span></span><a class="reference internal" href="../_modules/celery_cloud/queues.html#publish_backlog"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#celery_cloud.queues.publish_backlog" title="Link to this definition"></a></dt>
+<dd><p>Compute <a class="reference internal" href="#celery_cloud.queues.backlog_per_task" title="celery_cloud.queues.backlog_per_task"><code class="xref py py-func docutils literal notranslate"><span class="pre">backlog_per_task()</span></code></a> and publish it to CloudWatch.</p>
+<p>The metric has the dimensions <code class="docutils literal notranslate"><span class="pre">ClusterName</span></code> and <code class="docutils literal notranslate"><span class="pre">ServiceName</span></code> (the values
+given here), the ones a target tracking policy refers to.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>namespace</strong> – CloudWatch namespace of the metric.</p></li>
+<li><p><strong>cluster</strong> – ECS cluster name or ARN.</p></li>
+<li><p><strong>service</strong> – ECS service name or ARN.</p></li>
+<li><p><strong>queue_urls</strong> – URLs of the queues the service consumes.</p></li>
+<li><p><strong>metric_name</strong> – CloudWatch metric name.</p></li>
+<li><p><strong>include_in_flight</strong> – Count messages being processed as backlog.</p></li>
+<li><p><strong>cloudwatch</strong> – A boto3 CloudWatch client (a new one by default).</p></li>
+<li><p><strong>sqs</strong> – A boto3 SQS client (a new one by default).</p></li>
+<li><p><strong>ecs</strong> – A boto3 ECS client (a new one by default).</p></li>
+</ul>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p>The published value.</p>
+</dd>
+<dt class="field-odd">Return type<span class="colon">:</span></dt>
+<dd class="field-odd"><p><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)">float</a></p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="celery_cloud.queues.publish_backlog_handler">
+<span class="sig-prename descclassname"><span class="pre">celery_cloud.queues.</span></span><span class="sig-name descname"><span class="pre">publish_backlog_handler</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">event</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#dict" title="(in Python v3.15)"><span class="pre">dict</span></a><span class="p"><span class="pre">[</span></span><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><span class="pre">str</span></a><span class="p"><span class="pre">,</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/library/typing.html#typing.Any" title="(in Python v3.15)"><span class="pre">Any</span></a><span class="p"><span class="pre">]</span></span></span></em>, <em class="sig-param"><span class="n"><span class="pre">context</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#object" title="(in Python v3.15)"><span class="pre">object</span></a></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#dict" title="(in Python v3.15)"><span class="pre">dict</span></a><span class="p"><span class="pre">[</span></span><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><span class="pre">str</span></a><span class="p"><span class="pre">,</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/library/typing.html#typing.Any" title="(in Python v3.15)"><span class="pre">Any</span></a><span class="p"><span class="pre">]</span></span></span></span><a class="reference internal" href="../_modules/celery_cloud/queues.html#publish_backlog_handler"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#celery_cloud.queues.publish_backlog_handler" title="Link to this definition"></a></dt>
+<dd><p>Lambda handler that publishes the backlog of one or more ECS services.</p>
+<p>Schedule it every minute (EventBridge Scheduler) with the services in the
+event, so one function serves every service of the cluster:</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="p">{</span><span class="s2">"targets"</span><span class="p">:</span> <span class="p">[{</span><span class="s2">"cluster"</span><span class="p">:</span> <span class="s2">"platform"</span><span class="p">,</span>
+              <span class="s2">"service"</span><span class="p">:</span> <span class="s2">"billing-worker"</span><span class="p">,</span>
+              <span class="s2">"queue_urls"</span><span class="p">:</span> <span class="p">[</span><span class="s2">"https://sqs..."</span><span class="p">],</span>
+              <span class="s2">"namespace"</span><span class="p">:</span> <span class="s2">"Platform/Workers"</span><span class="p">}]}</span>
+</pre></div>
+</div>
+<p>A single target can also be given at the top level of the event.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>event</strong> – The targets, as described above (see <a class="reference internal" href="#celery_cloud.queues.BacklogTarget" title="celery_cloud.queues.BacklogTarget"><code class="xref py py-class docutils literal notranslate"><span class="pre">BacklogTarget</span></code></a>).</p></li>
+<li><p><strong>context</strong> – The Lambda context (unused).</p></li>
+</ul>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p><code class="docutils literal notranslate"><span class="pre">{&quot;published&quot;:</span> <span class="pre">[{&quot;cluster&quot;,</span> <span class="pre">&quot;service&quot;,</span> <span class="pre">&quot;value&quot;}...]}</span></code>.</p>
+</dd>
+<dt class="field-odd">Return type<span class="colon">:</span></dt>
+<dd class="field-odd"><p><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#dict" title="(in Python v3.15)">dict</a>[<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)">str</a>, Any]</p>
+</dd>
+<dt class="field-even">Raises<span class="colon">:</span></dt>
+<dd class="field-even"><p><strong>pydantic.ValidationError</strong> – The event does not describe valid targets.</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="celery_cloud.queues.queue_depth">
+<span class="sig-prename descclassname"><span class="pre">celery_cloud.queues.</span></span><span class="sig-name descname"><span class="pre">queue_depth</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">queue_url</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><span class="pre">str</span></a></span></em>, <em class="sig-param"><span class="keyword-only-separator o"><abbr title="Keyword-only parameters separator (PEP 3102)"><span class="pre">*</span></abbr></span></em>, <em class="sig-param"><span class="n"><span class="pre">sqs</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/library/typing.html#typing.Any" title="(in Python v3.15)"><span class="pre">Any</span></a><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/constants.html#None" title="(in Python v3.15)"><span class="pre">None</span></a></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><a class="reference internal" href="#celery_cloud.queues.QueueDepth" title="celery_cloud.queues.QueueDepth"><span class="pre">QueueDepth</span></a></span></span><a class="reference internal" href="../_modules/celery_cloud/queues.html#queue_depth"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#celery_cloud.queues.queue_depth" title="Link to this definition"></a></dt>
+<dd><p>Read the message counters of a queue.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>queue_url</strong> – URL of the queue.</p></li>
+<li><p><strong>sqs</strong> – A boto3 SQS client (a new one by default).</p></li>
+</ul>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p>Visible, in flight and delayed messages.</p>
+</dd>
+<dt class="field-odd">Return type<span class="colon">:</span></dt>
+<dd class="field-odd"><p><a class="reference internal" href="#celery_cloud.queues.QueueDepth" title="celery_cloud.queues.QueueDepth">QueueDepth</a></p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="celery_cloud.queues.queue_name">
+<span class="sig-prename descclassname"><span class="pre">celery_cloud.queues.</span></span><span class="sig-name descname"><span class="pre">queue_name</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">queue_url</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><span class="pre">str</span></a></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><span class="pre">str</span></a></span></span><a class="reference internal" href="../_modules/celery_cloud/queues.html#queue_name"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#celery_cloud.queues.queue_name" title="Link to this definition"></a></dt>
+<dd><p>Return the name of a queue from its URL.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>queue_url</strong> – <code class="docutils literal notranslate"><span class="pre">https://sqs.&lt;region&gt;.amazonaws.com/&lt;account&gt;/&lt;name&gt;</span></code>.</p>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p>The last segment of the URL.</p>
+</dd>
+<dt class="field-odd">Return type<span class="colon">:</span></dt>
+<dd class="field-odd"><p><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)">str</a></p>
+</dd>
+<dt class="field-even">Raises<span class="colon">:</span></dt>
+<dd class="field-even"><p><a class="reference external" href="https://docs.python.org/3/builtins/exceptions.html#ValueError" title="(in Python v3.15)"><strong>ValueError</strong></a> – The URL has no queue name.</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="celery_cloud.queues.running_tasks">
+<span class="sig-prename descclassname"><span class="pre">celery_cloud.queues.</span></span><span class="sig-name descname"><span class="pre">running_tasks</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">cluster</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><span class="pre">str</span></a></span></em>, <em class="sig-param"><span class="n"><span class="pre">service</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><span class="pre">str</span></a></span></em>, <em class="sig-param"><span class="keyword-only-separator o"><abbr title="Keyword-only parameters separator (PEP 3102)"><span class="pre">*</span></abbr></span></em>, <em class="sig-param"><span class="n"><span class="pre">ecs</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/library/typing.html#typing.Any" title="(in Python v3.15)"><span class="pre">Any</span></a><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/constants.html#None" title="(in Python v3.15)"><span class="pre">None</span></a></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><span class="pre">int</span></a></span></span><a class="reference internal" href="../_modules/celery_cloud/queues.html#running_tasks"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#celery_cloud.queues.running_tasks" title="Link to this definition"></a></dt>
+<dd><p>Return the number of running tasks of an ECS service.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>cluster</strong> – ECS cluster name or ARN.</p></li>
+<li><p><strong>service</strong> – ECS service name or ARN.</p></li>
+<li><p><strong>ecs</strong> – A boto3 ECS client (a new one by default).</p></li>
+</ul>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p><code class="docutils literal notranslate"><span class="pre">runningCount</span></code> of the service.</p>
+</dd>
+<dt class="field-odd">Return type<span class="colon">:</span></dt>
+<dd class="field-odd"><p><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)">int</a></p>
+</dd>
+<dt class="field-even">Raises<span class="colon">:</span></dt>
+<dd class="field-even"><p><a class="reference external" href="https://docs.python.org/3/builtins/exceptions.html#ValueError" title="(in Python v3.15)"><strong>ValueError</strong></a> – The service does not exist in the cluster.</p>
+</dd>
+</dl>
+</dd></dl>
+
+</section>
+
+
+           </div>
+          </div>
+          <footer><div class="rst-footer-buttons" role="navigation" aria-label="Footer">
+        <a href="ecs.html" class="btn btn-neutral float-left" title="ECS worker toolkit" accesskey="p" rel="prev"><span class="fa fa-arrow-circle-left" aria-hidden="true"></span> Previous</a>
+        <a href="runners.html" class="btn btn-neutral float-right" title="Lambda handler" accesskey="n" rel="next">Next <span class="fa fa-arrow-circle-right" aria-hidden="true"></span></a>
+    </div>
+
+  <hr/>
+
+  <div role="contentinfo">
+    <p>&#169; Copyright 2025, impalah.</p>
+  </div>
+
+  Built with <a href="https://www.sphinx-doc.org/">Sphinx</a> using a
+    <a href="https://github.com/readthedocs/sphinx_rtd_theme">theme</a>
+    provided by <a href="https://readthedocs.org">Read the Docs</a>.
+   
+
+</footer>
+        </div>
+      </div>
+    </section>
+  </div>
+  <script>
+      jQuery(function () {
+          SphinxRtdTheme.Navigation.enable(true);
+      });
+  </script> 
+
+</body>
+</html>

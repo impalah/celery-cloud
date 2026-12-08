@@ -6,7 +6,7 @@
   <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
 
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Concepts and behaviour &mdash; Celery Cloud 0.2.0</title>
+  <title>Concepts and behaviour &mdash; Celery Cloud 0.3.0</title>
       <link rel="stylesheet" type="text/css" href="_static/pygments.css?v=b86133f3" />
       <link rel="stylesheet" type="text/css" href="_static/css/theme.css?v=9edc463e" />
       <link rel="stylesheet" type="text/css" href="_static/copybutton.css?v=76b2166b" />
@@ -15,7 +15,7 @@
     <link rel="canonical" href="/celery-cloud/concepts.html" />
       <script src="_static/jquery.js?v=5d32c60e"></script>
       <script src="_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
-      <script src="_static/documentation_options.js?v=938c9ccc"></script>
+      <script src="_static/documentation_options.js?v=e259d695"></script>
       <script src="_static/doctools.js?v=fd6eb6e6"></script>
       <script src="_static/sphinx_highlight.js?v=6ffebe34"></script>
       <script src="_static/clipboard.min.js?v=a7894cd8"></script>
@@ -49,6 +49,7 @@
               <p class="caption" role="heading"><span class="caption-text">Getting Started</span></p>
 <ul class="current">
 <li class="toctree-l1"><a class="reference internal" href="installation.html">Installation</a></li>
+<li class="toctree-l1"><a class="reference internal" href="upgrading.html">Upgrading to 0.3</a></li>
 <li class="toctree-l1"><a class="reference internal" href="configuration.html">Configuration</a></li>
 <li class="toctree-l1 current"><a class="current reference internal" href="#">Concepts and behaviour</a><ul>
 <li class="toctree-l2"><a class="reference internal" href="#how-a-message-is-processed">How a message is processed</a></li>
@@ -68,6 +69,7 @@
 <li class="toctree-l3"><a class="reference internal" href="#time-limits-of-the-task">Time limits of the task</a></li>
 </ul>
 </li>
+<li class="toctree-l2"><a class="reference internal" href="#lambda-runner-or-ecs-workers">Lambda runner or ECS workers</a></li>
 <li class="toctree-l2"><a class="reference internal" href="#known-limitations">Known limitations</a></li>
 <li class="toctree-l2"><a class="reference internal" href="#differences-from-a-celery-worker">Differences from a Celery worker</a></li>
 </ul>
@@ -76,6 +78,10 @@
 <p class="caption" role="heading"><span class="caption-text">User Guide</span></p>
 <ul>
 <li class="toctree-l1"><a class="reference internal" href="user-guide.html">User Guide</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">ECS workers</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="ecs-workers.html">Celery workers on ECS</a></li>
 </ul>
 <p class="caption" role="heading"><span class="caption-text">Infrastructure</span></p>
 <ul>
@@ -352,7 +358,8 @@ safely from outside. It stops if its code checks <code class="docutils literal n
 <section id="serializers-and-compression">
 <h2>Serializers and compression<a class="headerlink" href="#serializers-and-compression" title="Link to this heading"></a></h2>
 <p>JSON works out of the box. MessagePack and YAML need an extra
-(<code class="docutils literal notranslate"><span class="pre">pip</span> <span class="pre">install</span> <span class="pre">celery-cloud[msgpack]</span></code> / <code class="docutils literal notranslate"><span class="pre">[yaml]</span></code>, in the runner image). Compression
+(<code class="docutils literal notranslate"><span class="pre">pip</span> <span class="pre">install</span> <span class="pre">&quot;celery-cloud[lambda,msgpack]&quot;</span></code> / <code class="docutils literal notranslate"><span class="pre">[lambda,yaml]</span></code>; the published
+runner image has both). Compression
 with <code class="docutils literal notranslate"><span class="pre">gzip</span></code> (which kombu implements as zlib; a real gzip stream is accepted too),
 <code class="docutils literal notranslate"><span class="pre">bzip2</span></code> and <code class="docutils literal notranslate"><span class="pre">lzma</span></code> is understood. <code class="docutils literal notranslate"><span class="pre">pickle</span></code> is refused on purpose: unpickling a
 message from a queue executes arbitrary code. Brotli and zstd are not supported.</p>
@@ -470,13 +477,64 @@ whole invocation being killed. Lower it if your runner timeout is lower.</p></td
 </tbody>
 </table>
 <p>Work that can take longer than 15 minutes does not fit this runner. Split it into
-steps that each fit (sending a new task for the next step), or start the long job
-from a short task in a service meant for it (AWS Step Functions, ECS/Fargate, AWS
-Batch) and have the client poll for its outcome.</p>
+steps that each fit (sending a new task for the next step), run it on Celery workers
+on ECS (see <a class="reference internal" href="#lambda-runner-or-ecs-workers">Lambda runner or ECS workers</a>), or start the long job from a short task
+in a service meant for it (AWS Step Functions, AWS Batch) and have the client poll for
+its outcome.</p>
 </section>
+</section>
+<section id="lambda-runner-or-ecs-workers">
+<h2>Lambda runner or ECS workers<a class="headerlink" href="#lambda-runner-or-ecs-workers" title="Link to this heading"></a></h2>
+<p>This page describes the Lambda runner. The <code class="docutils literal notranslate"><span class="pre">ecs</span></code> extra takes the other road: it
+keeps real Celery workers and helps them run on ECS (see <a class="reference internal" href="ecs-workers.html"><span class="doc">Celery workers on ECS</span></a>).</p>
+<table class="docutils align-default">
+<colgroup>
+<col style="width: 25.0%" />
+<col style="width: 37.0%" />
+<col style="width: 38.0%" />
+</colgroup>
+<thead>
+<tr class="row-odd"><th class="head"><p>Concern</p></th>
+<th class="head"><p>Lambda runner</p></th>
+<th class="head"><p>ECS workers</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>Longest task</p></td>
+<td><p>15 minutes, the Lambda limit</p></td>
+<td><p>No limit, but a stop (deploy, scale in, Spot) re-runs unfinished tasks after
+the shutdown budget: make them idempotent or resumable</p></td>
+</tr>
+<tr class="row-odd"><td><p>Cost at rest</p></td>
+<td><p>None: Lambda only runs when there are messages</p></td>
+<td><p>The running tasks; autoscaling on the backlog per task keeps it low</p></td>
+</tr>
+<tr class="row-even"><td><p>Connections</p></td>
+<td><p>Opened per invocation (or per warm environment)</p></td>
+<td><p>Long-lived pools, prefork processes, VPC resources</p></td>
+</tr>
+<tr class="row-odd"><td><p>Celery features</p></td>
+<td><p>Reimplemented by the runner (this page lists the differences)</p></td>
+<td><p>All of Celery: canvas, beat, rate limits, task classes…</p></td>
+</tr>
+<tr class="row-even"><td><p>Remote control (<code class="docutils literal notranslate"><span class="pre">inspect</span></code>, <code class="docutils literal notranslate"><span class="pre">control</span></code>)</p></td>
+<td><p>Not available</p></td>
+<td><p>Not available on SQS (no broadcast): health comes from a heartbeat file</p></td>
+</tr>
+<tr class="row-odd"><td><p>Results</p></td>
+<td><p>DynamoDB (Celery’s DynamoDB backend format)</p></td>
+<td><p>Any Celery result backend</p></td>
+</tr>
+<tr class="row-even"><td><p>Install</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">celery-cloud[lambda]</span></code> or the published image</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">celery-cloud[ecs]</span></code> in the worker image</p></td>
+</tr>
+</tbody>
+</table>
 </section>
 <section id="known-limitations">
 <h2>Known limitations<a class="headerlink" href="#known-limitations" title="Link to this heading"></a></h2>
+<p>These are the limitations of the Lambda runner.</p>
 <ul class="simple">
 <li><p>Every task, local or remote, must finish in less than 15 minutes (see
 <a class="reference internal" href="#id5">Execution time limit</a>).</p></li>

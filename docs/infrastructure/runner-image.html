@@ -6,7 +6,7 @@
   <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
 
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Runner image (ECR) &mdash; Celery Cloud 0.2.0</title>
+  <title>Runner image (ECR) &mdash; Celery Cloud 0.3.0</title>
       <link rel="stylesheet" type="text/css" href="../_static/pygments.css?v=b86133f3" />
       <link rel="stylesheet" type="text/css" href="../_static/css/theme.css?v=9edc463e" />
       <link rel="stylesheet" type="text/css" href="../_static/copybutton.css?v=76b2166b" />
@@ -15,7 +15,7 @@
     <link rel="canonical" href="/celery-cloud/infrastructure/runner-image.html" />
       <script src="../_static/jquery.js?v=5d32c60e"></script>
       <script src="../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
-      <script src="../_static/documentation_options.js?v=938c9ccc"></script>
+      <script src="../_static/documentation_options.js?v=e259d695"></script>
       <script src="../_static/doctools.js?v=fd6eb6e6"></script>
       <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
       <script src="../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -49,12 +49,17 @@
               <p class="caption" role="heading"><span class="caption-text">Getting Started</span></p>
 <ul>
 <li class="toctree-l1"><a class="reference internal" href="../installation.html">Installation</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../upgrading.html">Upgrading to 0.3</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../configuration.html">Configuration</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../concepts.html">Concepts and behaviour</a></li>
 </ul>
 <p class="caption" role="heading"><span class="caption-text">User Guide</span></p>
 <ul>
 <li class="toctree-l1"><a class="reference internal" href="../user-guide.html">User Guide</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">ECS workers</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../ecs-workers.html">Celery workers on ECS</a></li>
 </ul>
 <p class="caption" role="heading"><span class="caption-text">Infrastructure</span></p>
 <ul class="current">
@@ -77,6 +82,8 @@
 <li class="toctree-l2"><a class="reference internal" href="periodic-tasks.html">Periodic tasks (replacing celery beat)</a></li>
 <li class="toctree-l2"><a class="reference internal" href="queues-and-priorities.html">Several queues, priorities and rate limits</a></li>
 <li class="toctree-l2"><a class="reference internal" href="operations.html">Operations</a></li>
+<li class="toctree-l2"><a class="reference internal" href="ecs-service.html">ECS worker service</a></li>
+<li class="toctree-l2"><a class="reference internal" href="ecs-autoscaling.html">ECS worker autoscaling</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../infrastructure.html#conventions-of-the-guides">Conventions of the guides</a></li>
 </ul>
 </li>
@@ -170,8 +177,10 @@ accept.</p></li>
 </section>
 <section id="build-the-base-image-yourself">
 <h2>Build the base image yourself<a class="headerlink" href="#build-the-base-image-yourself" title="Link to this heading"></a></h2>
-<p>The repository <code class="docutils literal notranslate"><span class="pre">Dockerfile</span></code> installs <code class="docutils literal notranslate"><span class="pre">celery-cloud</span></code> and its dependencies
-(through <code class="docutils literal notranslate"><span class="pre">uv</span></code>) and sets the handler:</p>
+<p>The repository <code class="docutils literal notranslate"><span class="pre">Dockerfile</span></code> installs <code class="docutils literal notranslate"><span class="pre">celery-cloud</span></code> with the <code class="docutils literal notranslate"><span class="pre">lambda</span></code>,
+<code class="docutils literal notranslate"><span class="pre">msgpack</span></code> and <code class="docutils literal notranslate"><span class="pre">yaml</span></code> extras (exported from the lock file with <code class="docutils literal notranslate"><span class="pre">uv</span></code>) and sets
+the handler. An image built on another base needs at least
+<code class="docutils literal notranslate"><span class="pre">pip</span> <span class="pre">install</span> <span class="pre">&quot;celery-cloud[lambda]&quot;</span></code>:</p>
 <div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>git<span class="w"> </span>clone<span class="w"> </span>https://github.com/impalah/celery-cloud.git<span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span><span class="nb">cd</span><span class="w"> </span>celery-cloud
 docker<span class="w"> </span>build<span class="w"> </span>--platform<span class="w"> </span>linux/amd64<span class="w"> </span>--provenance<span class="o">=</span><span class="nb">false</span><span class="w"> </span><span class="se">\</span>
 <span class="w">  </span>-t<span class="w"> </span><span class="nv">$ACCOUNT_ID</span>.dkr.ecr.<span class="nv">$AWS_REGION</span>.amazonaws.com/celery-cloud-runner:base<span class="w"> </span>.

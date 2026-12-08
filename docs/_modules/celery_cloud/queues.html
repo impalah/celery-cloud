@@ -1,0 +1,864 @@
+
+
+<!DOCTYPE html>
+<html class="writer-html5" lang="en" data-content_root="../../">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>celery_cloud.queues &mdash; Celery Cloud 0.3.0</title>
+      <link rel="stylesheet" type="text/css" href="../../_static/pygments.css?v=b86133f3" />
+      <link rel="stylesheet" type="text/css" href="../../_static/css/theme.css?v=9edc463e" />
+      <link rel="stylesheet" type="text/css" href="../../_static/copybutton.css?v=76b2166b" />
+
+  
+    <link rel="canonical" href="/celery-cloud/_modules/celery_cloud/queues.html" />
+      <script src="../../_static/jquery.js?v=5d32c60e"></script>
+      <script src="../../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
+      <script src="../../_static/documentation_options.js?v=e259d695"></script>
+      <script src="../../_static/doctools.js?v=fd6eb6e6"></script>
+      <script src="../../_static/sphinx_highlight.js?v=6ffebe34"></script>
+      <script src="../../_static/clipboard.min.js?v=a7894cd8"></script>
+      <script src="../../_static/copybutton.js?v=f281be69"></script>
+      <script type="module">import mermaid from "https://cdn.jsdelivr.net/npm/mermaid@11.12.1/dist/mermaid.esm.min.mjs";
+
+
+
+
+
+const initStyles = () => {
+    const defaultStyle = document.createElement('style');
+    defaultStyle.textContent = "pre.mermaid {\n    /* Same as .mermaid-container > pre */\n    display: block;\n    width: 100%;\n}\n\npre.mermaid > svg {\n    /* Same as .mermaid-container > pre > svg */\n    height: 500px;\n    width: 100%;\n    max-width: 100% !important;\n}";
+    document.head.appendChild(defaultStyle);
+
+    const fullscreenStyle = document.createElement('style');
+    fullscreenStyle.textContent = ".mermaid-container {\n    position: relative;\n    display: flex;\n    flex-direction: row;\n    width: 100%;\n}\n\n.mermaid-container > pre {\n    display: block;\n    width: 100%;\n}\n\n.mermaid-container > pre > svg {\n    height: 500px;\n    width: 100%;\n    max-width: 100% !important;\n}\n\n.mermaid-fullscreen-btn {\n    position: absolute;\n    width: 28px;\n    height: 28px;\n    background: rgba(255, 255, 255, 0.95);\n    border: 1px solid rgba(0, 0, 0, 0.3);\n    border-radius: 4px;\n    cursor: pointer;\n    display: flex;\n    align-items: center;\n    justify-content: center;\n    transition: all 0.2s;\n    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.2);\n    font-size: 14px;\n    line-height: 1;\n    padding: 0;\n    color: #333;\n}\n\n.mermaid-fullscreen-btn:hover {\n    opacity: 100% !important;\n    background: rgba(255, 255, 255, 1);\n    box-shadow: 0 3px 10px rgba(0, 0, 0, 0.3);\n    transform: scale(1.1);\n}\n\n.mermaid-fullscreen-btn.dark-theme {\n    background: rgba(50, 50, 50, 0.95);\n    border: 1px solid rgba(255, 255, 255, 0.3);\n    color: #e0e0e0;\n}\n\n.mermaid-fullscreen-btn.dark-theme:hover {\n    background: rgba(60, 60, 60, 1);\n    box-shadow: 0 3px 10px rgba(255, 255, 255, 0.2);\n}\n\n.mermaid-fullscreen-modal {\n    display: none;\n    position: fixed !important;\n    top: 0 !important;\n    left: 0 !important;\n    width: 95vw;\n    height: 100vh;\n    background: rgba(255, 255, 255, 0.98);\n    z-index: 9999;\n    padding: 20px;\n    overflow: auto;\n}\n\n.mermaid-fullscreen-modal.dark-theme {\n    background: rgba(0, 0, 0, 0.98);\n}\n\n.mermaid-fullscreen-modal.active {\n    display: flex;\n    align-items: center;\n    justify-content: center;\n}\n\n.mermaid-container-fullscreen {\n    position: relative;\n    width: 95vw;\n    height: 90vh;\n    max-width: 95vw;\n    max-height: 90vh;\n    background: white;\n    border-radius: 8px;\n    padding: 20px;\n    box-shadow: 0 10px 40px rgba(0, 0, 0, 0.3);\n    overflow: auto;\n    display: flex;\n    align-items: center;\n    justify-content: center;\n}\n\n.mermaid-container-fullscreen.dark-theme {\n    background: #1a1a1a;\n    box-shadow: 0 10px 40px rgba(0, 0, 0, 0.8);\n}\n\n.mermaid-container-fullscreen pre.mermaid {\n    width: 100%;\n    height: 100%;\n    display: flex;\n    align-items: center;\n    justify-content: center;\n}\n\n.mermaid-container-fullscreen .mermaid svg {\n    height: 100% !important;\n    width: 100% !important;\n    cursor: grab;\n}\n\n.mermaid-fullscreen-close {\n    position: fixed !important;\n    top: 20px !important;\n    right: 20px !important;\n    width: 40px;\n    height: 40px;\n    background: rgba(255, 255, 255, 0.95);\n    border: 1px solid rgba(0, 0, 0, 0.2);\n    border-radius: 50%;\n    cursor: pointer;\n    z-index: 10000;\n    display: flex;\n    align-items: center;\n    justify-content: center;\n    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);\n    transition: all 0.2s;\n    font-size: 24px;\n    line-height: 1;\n    color: #333;\n}\n\n.mermaid-fullscreen-close:hover {\n    background: white;\n    box-shadow: 0 6px 16px rgba(0, 0, 0, 0.4);\n    transform: scale(1.1);\n}\n\n.mermaid-fullscreen-close.dark-theme {\n    background: rgba(50, 50, 50, 0.95);\n    border: 1px solid rgba(255, 255, 255, 0.2);\n    color: #e0e0e0;\n}\n\n.mermaid-fullscreen-close.dark-theme:hover {\n    background: rgba(60, 60, 60, 1);\n    box-shadow: 0 6px 16px rgba(255, 255, 255, 0.2);\n}\n\n.mermaid-fullscreen-modal .mermaid-fullscreen-btn {\n    display: none !important;\n}";
+    document.head.appendChild(fullscreenStyle);
+}
+
+// Detect if page has dark background
+const isDarkTheme = () => {
+    // We use a set of heuristics:
+    // 1. Check for common dark mode classes or attributes
+    // 2. Check computed background color brightness
+    if (document.documentElement.classList.contains('dark') ||
+        document.documentElement.getAttribute('data-theme') === 'dark' ||
+        document.body.classList.contains('dark') ||
+        document.body.getAttribute('data-theme') === 'dark') {
+        // console.log("Dark theme detected via class/attribute");
+        return true;
+    }
+    if (document.documentElement.classList.contains('light') ||
+        document.documentElement.getAttribute('data-theme') === 'light' ||
+        document.body.classList.contains('light') ||
+        document.body.getAttribute('data-theme') === 'light') {
+        // console.log("Light theme detected via class/attribute");
+        return false;
+    }
+    if (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) {
+        // console.log("Dark theme detected via prefers-color-scheme");
+        return true;
+    }
+    const bgColor = window.getComputedStyle(document.body).backgroundColor;
+    const match = bgColor.match(/rgb\((\d+),\s*(\d+),\s*(\d+)/);
+    if (match) {
+        const r = parseInt(match[1]);
+        const g = parseInt(match[2]);
+        const b = parseInt(match[3]);
+        const brightness = (r * 299 + g * 587 + b * 114) / 1000;
+        // console.log("Background color brightness:", brightness);
+        return brightness < 128;
+    }
+    // console.log("No dark or light theme detected, defaulting to light theme");
+    return false;
+};
+
+let darkTheme = isDarkTheme();
+let modal = null;
+let modalContent = null;
+let previousScrollOffset = [window.scrollX, window.scrollY];
+let _lazyObserver = null;
+let _renderQueue = Promise.resolve();
+let closeModal = () => {};
+
+document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && modal?.classList.contains('active')) {
+        closeModal();
+    }
+});
+
+// Apply d3 zoom to each SVG. Idempotent: an SVG already wrapped is skipped,
+// so this is safe to call both for the initial batch and for diagrams that
+// render lazily once they become visible.
+const addZoomToSvgs = (svgs) => {
+    svgs.each(function() {
+        if (this.getAttribute('data-zoom-applied') === 'true') return;
+        var svg = d3.select(this);
+        svg.html("<g class='wrapper'>" + svg.html() + "</g>");
+        var inner = svg.select("g");
+        var zoom = d3.zoom().on("zoom", function(event) {
+            inner.attr("transform", event.transform);
+        });
+        svg.call(zoom);
+        this.setAttribute('data-zoom-applied', 'true');
+    });
+};
+
+const runMermaid = async (rerun) => {
+    console.log("Running mermaid diagrams, rerun =", rerun);
+    // clear all existing mermaid charts
+    let all_mermaids = document.querySelectorAll(".mermaid");
+
+    if (rerun) {
+        // Disconnect any previous lazy rendering observer
+        if (_lazyObserver) {
+            _lazyObserver.disconnect();
+            _lazyObserver = null;
+        }
+
+        all_mermaids.forEach((el) => {
+            el.removeAttribute('data-mermaid-deferred');
+            el.removeAttribute('data-mermaid-render-failed');
+            if(!el.hasAttribute("data-original-code")) {
+                // store original code
+                // console.log(`Storing original code for first run: `, el.innerHTML);
+                el.setAttribute('data-original-code', el.innerHTML);
+            }
+            if(el.getAttribute("data-processed") === "true") {
+                // remove and restore original
+                el.removeAttribute("data-processed");
+                // console.log(`Restoring original code for re-run: `, el.getAttribute('data-original-code'));
+                el.innerHTML = el.getAttribute('data-original-code');
+            } else {
+                // store original code
+                // console.log(`Storing original code for re-run: `, el.innerHTML);
+                el.setAttribute('data-original-code', el.innerHTML);
+            }
+        });
+
+        // Separate visible and hidden elements. Mermaid's layout engine measures
+        // text dimensions via the DOM, which fails for elements hidden by a parent
+        // (e.g., Reveal.js non-active slides, sphinx-design unopened tabs),
+        // producing broken SVGs. Render visible elements now, defer hidden ones.
+        const visible = [];
+        const hidden = [];
+        all_mermaids.forEach((el) => {
+            // offsetParent is null for display:none ancestors.
+            // getClientRects().length > 0 catches position:fixed elements
+            // (which also have null offsetParent but are still visible).
+            if (el.offsetParent !== null || el.getClientRects().length > 0) {
+                visible.push(el);
+            } else {
+                hidden.push(el);
+                el.setAttribute('data-mermaid-deferred', 'true');
+            }
+        });
+
+        if (visible.length > 0) {
+            try {
+                await mermaid.run({ nodes: visible });
+            } catch (e) {
+                console.error("Mermaid rendering failed:", e);
+            }
+        }
+
+        // Lazily render hidden elements when they become visible.
+        // Uses a promise chain (_renderQueue) to serialize rendering,
+        // since IntersectionObserver may report multiple entries at once
+        // and mermaid.run() is not safe to call concurrently.
+        if (hidden.length > 0) {
+            if (typeof IntersectionObserver === 'undefined') {
+                console.warn("IntersectionObserver not available; hidden mermaid diagrams will not render.");
+            } else {
+                _renderQueue = Promise.resolve();
+                _lazyObserver = new IntersectionObserver((entries) => {
+                    for (const entry of entries) {
+                        if (entry.isIntersecting && entry.target.getAttribute("data-processed") !== "true") {
+                            _lazyObserver.unobserve(entry.target);
+                            const el = entry.target;
+                            _renderQueue = _renderQueue.then(async () => {
+                                try {
+                                    await mermaid.run({ nodes: [el] });
+                                    el.removeAttribute('data-mermaid-deferred');
+                                    // Apply zoom to the now-rendered diagram, matching
+                                    // the decoration visible diagrams receive.
+                                    if (false) {
+                                        addZoomToSvgs(d3.selectAll("").select(function() {
+                                            return this.querySelector("svg");
+                                        }));
+                                    }
+                                } catch (e) {
+                                    console.error("Mermaid deferred rendering failed:", e);
+                                    el.removeAttribute('data-mermaid-deferred');
+                                    el.setAttribute('data-mermaid-render-failed', 'true');
+                                }
+                            });
+                        }
+                    }
+                });
+                hidden.forEach((el) => _lazyObserver.observe(el));
+            }
+        }
+    }
+
+    all_mermaids = document.querySelectorAll(".mermaid");
+    // Exclude deferred (hidden) and render-failed elements from completion checks
+    const mermaids_active = document.querySelectorAll(".mermaid:not([data-mermaid-deferred]):not([data-mermaid-render-failed])");
+    const mermaids_processed = document.querySelectorAll(".mermaid:not([data-mermaid-deferred]):not([data-mermaid-render-failed])[data-processed='true']");
+
+    if (false) {
+        const mermaids_to_add_zoom = 0 === -1 ? mermaids_active.length : 0;
+        if(mermaids_to_add_zoom > 0) {
+            var svgs = d3.selectAll("").select(function() {
+                return this.querySelector("svg");
+            });
+            // Wait until every active (visible) diagram has rendered. Deferred
+            // diagrams are excluded, so a fixed d3_node_count that counts a
+            // hidden diagram no longer loops forever waiting for its SVG.
+            if(mermaids_active.length !== mermaids_processed.length) {
+                setTimeout(() => runMermaid(false), 200);
+                return;
+            }
+            addZoomToSvgs(svgs);
+        }
+    } else if(mermaids_active.length !== mermaids_processed.length) {
+        // Wait for mermaid to process all diagrams
+        setTimeout(() => runMermaid(false), 200);
+        return;
+    }
+
+    // Stop here if not adding fullscreen capability
+    if (!true) return;
+
+    if (modal !== null ) {
+        // Destroy existing modal
+        modal.remove();
+        modal = null;
+        modalContent = null;
+    }
+
+    modal = document.createElement('div');
+    modal.className = 'mermaid-fullscreen-modal' + (darkTheme ? ' dark-theme' : '');
+    modal.setAttribute('role', 'dialog');
+    modal.setAttribute('aria-modal', 'true');
+    modal.setAttribute('aria-label', 'Fullscreen diagram viewer');
+    modal.innerHTML = `
+        <button class="mermaid-fullscreen-close${darkTheme ? ' dark-theme' : ''}" aria-label="Close fullscreen">✕</button>
+        <div class="mermaid-container-fullscreen${darkTheme ? ' dark-theme' : ''}"></div>
+    `;
+    document.body.appendChild(modal);
+
+    modalContent = modal.querySelector('.mermaid-container-fullscreen');
+    const closeBtn = modal.querySelector('.mermaid-fullscreen-close');
+
+    closeModal = () => {
+        modal.classList.remove('active');
+        modalContent.innerHTML = '';
+        document.body.style.overflow = ''
+        window.scrollTo({left: previousScrollOffset[0], top: previousScrollOffset[1], behavior: 'instant'});
+    };
+
+    closeBtn.addEventListener('click', closeModal);
+    modal.addEventListener('click', (e) => {
+        if (e.target === modal) closeModal();
+    });
+    document.querySelectorAll('.mermaid').forEach((mermaidDiv) => {
+        if (mermaidDiv.parentNode.classList.contains('mermaid-container') ||
+            mermaidDiv.closest('.mermaid-fullscreen-modal')) {
+            // Already processed, adjust button class if needed
+            const existingBtn = mermaidDiv.parentNode.querySelector('.mermaid-fullscreen-btn');
+            if (existingBtn) {
+                existingBtn.className = 'mermaid-fullscreen-btn' + (darkTheme ? ' dark-theme' : '');
+            }
+            return;
+        }
+
+        const container = document.createElement('div');
+        container.className = 'mermaid-container';
+        mermaidDiv.parentNode.insertBefore(container, mermaidDiv);
+        container.appendChild(mermaidDiv);
+
+        const fullscreenBtn = document.createElement('button');
+        fullscreenBtn.className = 'mermaid-fullscreen-btn' + (darkTheme ? ' dark-theme' : '');
+        fullscreenBtn.setAttribute('aria-label', 'View diagram in fullscreen');
+        fullscreenBtn.textContent = "\u26f6";
+        fullscreenBtn.style.opacity = "50%";
+
+        // Calculate dynamic position based on diagram's margin and padding
+        const diagramStyle = window.getComputedStyle(mermaidDiv);
+        const marginTop = parseFloat(diagramStyle.marginTop) || 0;
+        const marginRight = parseFloat(diagramStyle.marginRight) || 0;
+        const paddingTop = parseFloat(diagramStyle.paddingTop) || 0;
+        const paddingRight = parseFloat(diagramStyle.paddingRight) || 0;
+        fullscreenBtn.style.top = `${marginTop + paddingTop + 4}px`;
+        fullscreenBtn.style.right = `${marginRight + paddingRight + 4}px`;
+
+        fullscreenBtn.addEventListener('click', () => {
+            previousScrollOffset = [window.scrollX, window.scrollY];
+            const clone = mermaidDiv.cloneNode(true);
+            modalContent.innerHTML = '';
+            modalContent.appendChild(clone);
+
+            const svg = clone.querySelector('svg');
+            if (svg) {
+                svg.removeAttribute('width');
+                svg.removeAttribute('height');
+                svg.style.width = '100%';
+                svg.style.height = 'auto';
+                svg.style.maxWidth = '100%';
+                svg.style.display = 'block';
+
+                if (false) {
+                    setTimeout(() => {
+                        const g = svg.querySelector('g');
+                        if (g) {
+                            var svgD3 = d3.select(svg);
+                            svgD3.html("<g class='wrapper'>" + svgD3.html() + "</g>");
+                            var inner = svgD3.select("g");
+                            var zoom = d3.zoom().on("zoom", function(event) {
+                                inner.attr("transform", event.transform);
+                            });
+                            svgD3.call(zoom);
+                        }
+                    }, 100);
+                }
+            }
+
+            modal.classList.add('active');
+            document.body.style.overflow = 'hidden';
+        });
+        container.appendChild(fullscreenBtn);
+    });
+};
+
+
+
+const load = async () => {
+    initStyles();
+
+
+    await runMermaid(true);
+
+    const reRunIfThemeChanges = async () => {
+        const newDarkTheme = isDarkTheme();
+        if (newDarkTheme !== darkTheme) {
+            darkTheme = newDarkTheme;
+            console.log("Theme change detected, re-running mermaid with", darkTheme ? "dark" : "default", "theme");
+            await mermaid.initialize(
+                {...{"startOnLoad": false},
+                ...{ darkMode: darkTheme, theme: darkTheme ? "dark" : "default" },
+                }
+            );
+            await runMermaid(true);
+        }
+    };
+
+    // Update theme classes when theme changes
+    const themeObserver = new MutationObserver(reRunIfThemeChanges);
+    themeObserver.observe(document.documentElement, {
+        attributes: true,
+        attributeFilter: ['class', 'style', 'data-theme']
+    });
+    themeObserver.observe(document.body, {
+        attributes: true,
+        attributeFilter: ['class', 'style', 'data-theme']
+    });
+};
+
+
+
+
+
+console.log("Initializing mermaid with", darkTheme ? "dark" : "default", "theme");
+mermaid.initialize(
+    {...{"startOnLoad": false},
+    ...{ darkMode: darkTheme, theme: darkTheme ? "dark" : "default" },
+    }
+);
+
+window.addEventListener("load", load);
+window.runMermaid = runMermaid;</script>
+    <script src="../../_static/js/theme.js"></script>
+    <link rel="index" title="Index" href="../../genindex.html" />
+    <link rel="search" title="Search" href="../../search.html" /> 
+</head>
+
+<body class="wy-body-for-nav"> 
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side">
+      <div class="wy-side-scroll">
+        <div class="wy-side-nav-search"  style="background: #2980B9" >
+
+          
+          
+          <a href="../../index.html" class="icon icon-home">
+            Celery Cloud
+          </a>
+<div role="search">
+  <form id="rtd-search-form" class="wy-form" action="../../search.html" method="get">
+    <input type="text" name="q" placeholder="Search docs" aria-label="Search docs" />
+    <input type="hidden" name="check_keywords" value="yes" />
+    <input type="hidden" name="area" value="default" />
+  </form>
+</div>
+        </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Navigation menu">
+              <p class="caption" role="heading"><span class="caption-text">Getting Started</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../../installation.html">Installation</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../upgrading.html">Upgrading to 0.3</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../configuration.html">Configuration</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../concepts.html">Concepts and behaviour</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">User Guide</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../../user-guide.html">User Guide</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">ECS workers</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../../ecs-workers.html">Celery workers on ECS</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Infrastructure</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../../infrastructure.html">Infrastructure</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Reference</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../../api.html">API Reference</a></li>
+</ul>
+
+        </div>
+      </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="Mobile navigation menu"  style="background: #2980B9" >
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="../../index.html">Celery Cloud</a>
+      </nav>
+
+      <div class="wy-nav-content">
+        <div class="rst-content">
+          <div role="navigation" aria-label="Page navigation">
+  <ul class="wy-breadcrumbs">
+      <li><a href="../../index.html" class="icon icon-home" aria-label="Home"></a></li>
+          <li class="breadcrumb-item"><a href="../index.html">Module code</a></li>
+      <li class="breadcrumb-item active">celery_cloud.queues</li>
+      <li class="wy-breadcrumbs-aside">
+      </li>
+  </ul>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+           <div itemprop="articleBody">
+             
+  <h1>Source code for celery_cloud.queues</h1><div class="highlight"><pre>
+<span></span><span class="sd">"""Queue metrics for workers that consume SQS: depth, age and backlog per task.</span>
+
+<span class="sd">Part of the core (only ``boto3``), so it runs anywhere: inside a worker, in a</span>
+<span class="sd">sidecar or in a small scheduled Lambda function that publishes the metric the ECS</span>
+<span class="sd">service scales on. Nothing here knows about accounts or naming conventions: queue</span>
+<span class="sd">URLs, cluster and service names come from the caller.</span>
+
+<span class="sd">* :func:`queue_depth` reads the counters of a queue with ``GetQueueAttributes``</span>
+<span class="sd">  (immediate). It replaces ``LLEN`` of a Redis broker.</span>
+<span class="sd">* :func:`oldest_message_age` reads ``ApproximateAgeOfOldestMessage`` from</span>
+<span class="sd">  CloudWatch (``GetQueueAttributes`` does not return it; the metric lags 1-5 min).</span>
+<span class="sd">* :func:`backlog_per_task` divides the pending messages of the queues of a service</span>
+<span class="sd">  by its running tasks: the metric AWS recommends for scaling workers on SQS.</span>
+<span class="sd">* :func:`publish_backlog` / :func:`publish_backlog_handler` publish it to</span>
+<span class="sd">  CloudWatch, the second as the handler of a scheduled Lambda function.</span>
+
+<span class="sd">Example::</span>
+
+<span class="sd">    from celery_cloud.queues import queue_depth</span>
+
+<span class="sd">    depth = queue_depth("https://sqs.eu-west-1.amazonaws.com/123456789012/default")</span>
+<span class="sd">    print(depth.visible, depth.in_flight, depth.delayed)</span>
+<span class="sd">"""</span>
+
+<span class="kn">from</span><span class="w"> </span><span class="nn">collections.abc</span><span class="w"> </span><span class="kn">import</span> <span class="n">Sequence</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">dataclasses</span><span class="w"> </span><span class="kn">import</span> <span class="n">dataclass</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">datetime</span><span class="w"> </span><span class="kn">import</span> <span class="n">UTC</span><span class="p">,</span> <span class="n">datetime</span><span class="p">,</span> <span class="n">timedelta</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">typing</span><span class="w"> </span><span class="kn">import</span> <span class="n">Any</span>
+
+<span class="kn">import</span><span class="w"> </span><span class="nn">boto3</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">pydantic</span><span class="w"> </span><span class="kn">import</span> <span class="n">BaseModel</span><span class="p">,</span> <span class="n">Field</span>
+
+<span class="c1">#: Default CloudWatch metric name of :func:`publish_backlog`</span>
+<span class="n">BACKLOG_METRIC</span> <span class="o">=</span> <span class="s2">"BacklogPerTask"</span>
+
+
+<div class="viewcode-block" id="QueueDepth">
+<a class="viewcode-back" href="../../api/queues.html#celery_cloud.queues.QueueDepth">[docs]</a>
+<span class="nd">@dataclass</span><span class="p">(</span><span class="n">frozen</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+<span class="k">class</span><span class="w"> </span><span class="nc">QueueDepth</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""The message counters of an SQS queue (all approximate, as SQS reports them)."""</span>
+
+    <span class="c1">#: Messages waiting to be received (``ApproximateNumberOfMessages``)</span>
+    <span class="n">visible</span><span class="p">:</span> <span class="nb">int</span>
+    <span class="c1">#: Messages received and not yet deleted, that is, tasks being run</span>
+    <span class="c1">#: (``ApproximateNumberOfMessagesNotVisible``)</span>
+    <span class="n">in_flight</span><span class="p">:</span> <span class="nb">int</span>
+    <span class="c1">#: Messages not visible yet because of ``DelaySeconds``</span>
+    <span class="c1">#: (``ApproximateNumberOfMessagesDelayed``)</span>
+    <span class="n">delayed</span><span class="p">:</span> <span class="nb">int</span>
+
+    <span class="nd">@property</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">pending</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">int</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">"""Messages waiting plus messages being processed."""</span>
+        <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">visible</span> <span class="o">+</span> <span class="bp">self</span><span class="o">.</span><span class="n">in_flight</span></div>
+
+
+
+<div class="viewcode-block" id="BacklogTarget">
+<a class="viewcode-back" href="../../api/queues.html#celery_cloud.queues.BacklogTarget">[docs]</a>
+<span class="k">class</span><span class="w"> </span><span class="nc">BacklogTarget</span><span class="p">(</span><span class="n">BaseModel</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">"""One ECS service whose backlog is published (an item of the handler event)."""</span>
+
+    <span class="c1">#: ECS cluster name or ARN</span>
+    <span class="n">cluster</span><span class="p">:</span> <span class="nb">str</span>
+    <span class="c1">#: ECS service name or ARN</span>
+    <span class="n">service</span><span class="p">:</span> <span class="nb">str</span>
+    <span class="c1">#: URLs of the queues the service consumes</span>
+    <span class="n">queue_urls</span><span class="p">:</span> <span class="nb">list</span><span class="p">[</span><span class="nb">str</span><span class="p">]</span> <span class="o">=</span> <span class="n">Field</span><span class="p">(</span><span class="n">min_length</span><span class="o">=</span><span class="mi">1</span><span class="p">)</span>
+    <span class="c1">#: CloudWatch namespace of the metric</span>
+    <span class="n">namespace</span><span class="p">:</span> <span class="nb">str</span>
+    <span class="c1">#: CloudWatch metric name</span>
+    <span class="n">metric_name</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="n">BACKLOG_METRIC</span>
+    <span class="c1">#: Count messages being processed as backlog</span>
+    <span class="n">include_in_flight</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">True</span></div>
+
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">_client</span><span class="p">(</span><span class="n">name</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">client</span><span class="p">:</span> <span class="n">Any</span> <span class="o">|</span> <span class="kc">None</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Any</span><span class="p">:</span>
+    <span class="k">return</span> <span class="n">client</span> <span class="k">if</span> <span class="n">client</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span> <span class="k">else</span> <span class="n">boto3</span><span class="o">.</span><span class="n">client</span><span class="p">(</span><span class="n">name</span><span class="p">)</span>
+
+
+<div class="viewcode-block" id="queue_name">
+<a class="viewcode-back" href="../../api/queues.html#celery_cloud.queues.queue_name">[docs]</a>
+<span class="k">def</span><span class="w"> </span><span class="nf">queue_name</span><span class="p">(</span><span class="n">queue_url</span><span class="p">:</span> <span class="nb">str</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">str</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""Return the name of a queue from its URL.</span>
+
+<span class="sd">    Args:</span>
+<span class="sd">        queue_url: ``https://sqs.&lt;region&gt;.amazonaws.com/&lt;account&gt;/&lt;name&gt;``.</span>
+
+<span class="sd">    Returns:</span>
+<span class="sd">        str: The last segment of the URL.</span>
+
+<span class="sd">    Raises:</span>
+<span class="sd">        ValueError: The URL has no queue name.</span>
+<span class="sd">    """</span>
+    <span class="n">_</span><span class="p">,</span> <span class="n">_</span><span class="p">,</span> <span class="n">rest</span> <span class="o">=</span> <span class="n">queue_url</span><span class="o">.</span><span class="n">partition</span><span class="p">(</span><span class="s2">"://"</span><span class="p">)</span>
+    <span class="n">segments</span> <span class="o">=</span> <span class="n">rest</span><span class="o">.</span><span class="n">rstrip</span><span class="p">(</span><span class="s2">"/"</span><span class="p">)</span><span class="o">.</span><span class="n">split</span><span class="p">(</span><span class="s2">"/"</span><span class="p">)</span>  <span class="c1"># host, account, name</span>
+    <span class="k">if</span> <span class="nb">len</span><span class="p">(</span><span class="n">segments</span><span class="p">)</span> <span class="o">!=</span> <span class="mi">3</span> <span class="ow">or</span> <span class="ow">not</span> <span class="nb">all</span><span class="p">(</span><span class="n">segments</span><span class="p">):</span>
+        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Not an SQS queue URL: </span><span class="si">{</span><span class="n">queue_url</span><span class="si">!r}</span><span class="s2">"</span><span class="p">)</span>
+    <span class="k">return</span> <span class="n">segments</span><span class="p">[</span><span class="mi">2</span><span class="p">]</span></div>
+
+
+
+<div class="viewcode-block" id="queue_depth">
+<a class="viewcode-back" href="../../api/queues.html#celery_cloud.queues.queue_depth">[docs]</a>
+<span class="k">def</span><span class="w"> </span><span class="nf">queue_depth</span><span class="p">(</span><span class="n">queue_url</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">sqs</span><span class="p">:</span> <span class="n">Any</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">QueueDepth</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""Read the message counters of a queue.</span>
+
+<span class="sd">    Args:</span>
+<span class="sd">        queue_url: URL of the queue.</span>
+<span class="sd">        sqs: A boto3 SQS client (a new one by default).</span>
+
+<span class="sd">    Returns:</span>
+<span class="sd">        QueueDepth: Visible, in flight and delayed messages.</span>
+<span class="sd">    """</span>
+    <span class="n">response</span> <span class="o">=</span> <span class="n">_client</span><span class="p">(</span><span class="s2">"sqs"</span><span class="p">,</span> <span class="n">sqs</span><span class="p">)</span><span class="o">.</span><span class="n">get_queue_attributes</span><span class="p">(</span>
+        <span class="n">QueueUrl</span><span class="o">=</span><span class="n">queue_url</span><span class="p">,</span>
+        <span class="n">AttributeNames</span><span class="o">=</span><span class="p">[</span>
+            <span class="s2">"ApproximateNumberOfMessages"</span><span class="p">,</span>
+            <span class="s2">"ApproximateNumberOfMessagesNotVisible"</span><span class="p">,</span>
+            <span class="s2">"ApproximateNumberOfMessagesDelayed"</span><span class="p">,</span>
+        <span class="p">],</span>
+    <span class="p">)</span>
+    <span class="n">attributes</span> <span class="o">=</span> <span class="n">response</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"Attributes"</span><span class="p">,</span> <span class="p">{})</span>
+    <span class="k">return</span> <span class="n">QueueDepth</span><span class="p">(</span>
+        <span class="n">visible</span><span class="o">=</span><span class="nb">int</span><span class="p">(</span><span class="n">attributes</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"ApproximateNumberOfMessages"</span><span class="p">,</span> <span class="mi">0</span><span class="p">)),</span>
+        <span class="n">in_flight</span><span class="o">=</span><span class="nb">int</span><span class="p">(</span><span class="n">attributes</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"ApproximateNumberOfMessagesNotVisible"</span><span class="p">,</span> <span class="mi">0</span><span class="p">)),</span>
+        <span class="n">delayed</span><span class="o">=</span><span class="nb">int</span><span class="p">(</span><span class="n">attributes</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"ApproximateNumberOfMessagesDelayed"</span><span class="p">,</span> <span class="mi">0</span><span class="p">)),</span>
+    <span class="p">)</span></div>
+
+
+
+<div class="viewcode-block" id="oldest_message_age">
+<a class="viewcode-back" href="../../api/queues.html#celery_cloud.queues.oldest_message_age">[docs]</a>
+<span class="k">def</span><span class="w"> </span><span class="nf">oldest_message_age</span><span class="p">(</span>
+    <span class="n">queue</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span>
+    <span class="o">*</span><span class="p">,</span>
+    <span class="n">cloudwatch</span><span class="p">:</span> <span class="n">Any</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+    <span class="n">period</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="mi">60</span><span class="p">,</span>
+    <span class="n">lookback</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="mi">900</span><span class="p">,</span>
+    <span class="n">now</span><span class="p">:</span> <span class="n">datetime</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+<span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">float</span> <span class="o">|</span> <span class="kc">None</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""Read the age in seconds of the oldest message of a queue from CloudWatch.</span>
+
+<span class="sd">    SQS publishes ``ApproximateAgeOfOldestMessage`` every minute or so; the value</span>
+<span class="sd">    lags a few minutes behind the queue.</span>
+
+<span class="sd">    Args:</span>
+<span class="sd">        queue: Name or URL of the queue.</span>
+<span class="sd">        cloudwatch: A boto3 CloudWatch client (a new one by default).</span>
+<span class="sd">        period: Period of the datapoints, in seconds.</span>
+<span class="sd">        lookback: How far back to look for the latest datapoint, in seconds.</span>
+<span class="sd">        now: End of the time window (the current time by default; for tests).</span>
+
+<span class="sd">    Returns:</span>
+<span class="sd">        float | None: The latest value, or ``None`` when CloudWatch has no</span>
+<span class="sd">        datapoint in the window. Never ``0`` by default: a made-up zero would</span>
+<span class="sd">        silence the alarms built on it.</span>
+<span class="sd">    """</span>
+    <span class="n">name</span> <span class="o">=</span> <span class="n">queue_name</span><span class="p">(</span><span class="n">queue</span><span class="p">)</span> <span class="k">if</span> <span class="s2">"://"</span> <span class="ow">in</span> <span class="n">queue</span> <span class="k">else</span> <span class="n">queue</span>
+    <span class="n">end</span> <span class="o">=</span> <span class="n">now</span> <span class="ow">or</span> <span class="n">datetime</span><span class="o">.</span><span class="n">now</span><span class="p">(</span><span class="n">UTC</span><span class="p">)</span>
+    <span class="n">response</span> <span class="o">=</span> <span class="n">_client</span><span class="p">(</span><span class="s2">"cloudwatch"</span><span class="p">,</span> <span class="n">cloudwatch</span><span class="p">)</span><span class="o">.</span><span class="n">get_metric_data</span><span class="p">(</span>
+        <span class="n">MetricDataQueries</span><span class="o">=</span><span class="p">[</span>
+            <span class="p">{</span>
+                <span class="s2">"Id"</span><span class="p">:</span> <span class="s2">"age"</span><span class="p">,</span>
+                <span class="s2">"MetricStat"</span><span class="p">:</span> <span class="p">{</span>
+                    <span class="s2">"Metric"</span><span class="p">:</span> <span class="p">{</span>
+                        <span class="s2">"Namespace"</span><span class="p">:</span> <span class="s2">"AWS/SQS"</span><span class="p">,</span>
+                        <span class="s2">"MetricName"</span><span class="p">:</span> <span class="s2">"ApproximateAgeOfOldestMessage"</span><span class="p">,</span>
+                        <span class="s2">"Dimensions"</span><span class="p">:</span> <span class="p">[{</span><span class="s2">"Name"</span><span class="p">:</span> <span class="s2">"QueueName"</span><span class="p">,</span> <span class="s2">"Value"</span><span class="p">:</span> <span class="n">name</span><span class="p">}],</span>
+                    <span class="p">},</span>
+                    <span class="s2">"Period"</span><span class="p">:</span> <span class="n">period</span><span class="p">,</span>
+                    <span class="s2">"Stat"</span><span class="p">:</span> <span class="s2">"Maximum"</span><span class="p">,</span>
+                <span class="p">},</span>
+            <span class="p">}</span>
+        <span class="p">],</span>
+        <span class="n">StartTime</span><span class="o">=</span><span class="n">end</span> <span class="o">-</span> <span class="n">timedelta</span><span class="p">(</span><span class="n">seconds</span><span class="o">=</span><span class="n">lookback</span><span class="p">),</span>
+        <span class="n">EndTime</span><span class="o">=</span><span class="n">end</span><span class="p">,</span>
+        <span class="n">ScanBy</span><span class="o">=</span><span class="s2">"TimestampDescending"</span><span class="p">,</span>
+    <span class="p">)</span>
+    <span class="k">for</span> <span class="n">result</span> <span class="ow">in</span> <span class="n">response</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"MetricDataResults"</span><span class="p">,</span> <span class="p">[]):</span>
+        <span class="n">values</span> <span class="o">=</span> <span class="n">result</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"Values"</span><span class="p">)</span> <span class="ow">or</span> <span class="p">[]</span>
+        <span class="k">if</span> <span class="n">values</span><span class="p">:</span>
+            <span class="k">return</span> <span class="nb">float</span><span class="p">(</span><span class="n">values</span><span class="p">[</span><span class="mi">0</span><span class="p">])</span>
+    <span class="k">return</span> <span class="kc">None</span></div>
+
+
+
+<div class="viewcode-block" id="running_tasks">
+<a class="viewcode-back" href="../../api/queues.html#celery_cloud.queues.running_tasks">[docs]</a>
+<span class="k">def</span><span class="w"> </span><span class="nf">running_tasks</span><span class="p">(</span><span class="n">cluster</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">service</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">ecs</span><span class="p">:</span> <span class="n">Any</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">int</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""Return the number of running tasks of an ECS service.</span>
+
+<span class="sd">    Args:</span>
+<span class="sd">        cluster: ECS cluster name or ARN.</span>
+<span class="sd">        service: ECS service name or ARN.</span>
+<span class="sd">        ecs: A boto3 ECS client (a new one by default).</span>
+
+<span class="sd">    Returns:</span>
+<span class="sd">        int: ``runningCount`` of the service.</span>
+
+<span class="sd">    Raises:</span>
+<span class="sd">        ValueError: The service does not exist in the cluster.</span>
+<span class="sd">    """</span>
+    <span class="n">response</span> <span class="o">=</span> <span class="n">_client</span><span class="p">(</span><span class="s2">"ecs"</span><span class="p">,</span> <span class="n">ecs</span><span class="p">)</span><span class="o">.</span><span class="n">describe_services</span><span class="p">(</span>
+        <span class="n">cluster</span><span class="o">=</span><span class="n">cluster</span><span class="p">,</span> <span class="n">services</span><span class="o">=</span><span class="p">[</span><span class="n">service</span><span class="p">]</span>
+    <span class="p">)</span>
+    <span class="n">services</span> <span class="o">=</span> <span class="n">response</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"services"</span><span class="p">)</span> <span class="ow">or</span> <span class="p">[]</span>
+    <span class="k">if</span> <span class="ow">not</span> <span class="n">services</span><span class="p">:</span>
+        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="sa">f</span><span class="s2">"ECS service </span><span class="si">{</span><span class="n">service</span><span class="si">!r}</span><span class="s2"> not found in cluster </span><span class="si">{</span><span class="n">cluster</span><span class="si">!r}</span><span class="s2">"</span><span class="p">)</span>
+    <span class="k">return</span> <span class="nb">int</span><span class="p">(</span><span class="n">services</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"runningCount"</span><span class="p">,</span> <span class="mi">0</span><span class="p">))</span></div>
+
+
+
+<div class="viewcode-block" id="backlog_per_task">
+<a class="viewcode-back" href="../../api/queues.html#celery_cloud.queues.backlog_per_task">[docs]</a>
+<span class="k">def</span><span class="w"> </span><span class="nf">backlog_per_task</span><span class="p">(</span>
+    <span class="n">queue_urls</span><span class="p">:</span> <span class="n">Sequence</span><span class="p">[</span><span class="nb">str</span><span class="p">],</span>
+    <span class="o">*</span><span class="p">,</span>
+    <span class="n">cluster</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span>
+    <span class="n">service</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span>
+    <span class="n">include_in_flight</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">True</span><span class="p">,</span>
+    <span class="n">sqs</span><span class="p">:</span> <span class="n">Any</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+    <span class="n">ecs</span><span class="p">:</span> <span class="n">Any</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+<span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">float</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""Compute the backlog per task of an ECS service that consumes SQS queues.</span>
+
+<span class="sd">    The pending messages of all the queues divided by the running tasks of the</span>
+<span class="sd">    service. With no task running it returns the whole backlog, so a scaling</span>
+<span class="sd">    policy sees work waiting and can start the first task.</span>
+
+<span class="sd">    Messages in flight count by default: they are tasks still running, and leaving</span>
+<span class="sd">    them out would let the service scale in (and stop a worker) while long tasks</span>
+<span class="sd">    are being processed. With ``include_in_flight=True`` choose the scaling target</span>
+<span class="sd">    above the concurrency of one task (see the ECS autoscaling guide).</span>
+
+<span class="sd">    Args:</span>
+<span class="sd">        queue_urls: URLs of the queues the service consumes.</span>
+<span class="sd">        cluster: ECS cluster name or ARN.</span>
+<span class="sd">        service: ECS service name or ARN.</span>
+<span class="sd">        include_in_flight: Count messages being processed as backlog.</span>
+<span class="sd">        sqs: A boto3 SQS client (a new one by default).</span>
+<span class="sd">        ecs: A boto3 ECS client (a new one by default).</span>
+
+<span class="sd">    Returns:</span>
+<span class="sd">        float: Pending messages per running task.</span>
+
+<span class="sd">    Raises:</span>
+<span class="sd">        ValueError: No queue was given, or the service does not exist.</span>
+<span class="sd">    """</span>
+    <span class="k">if</span> <span class="ow">not</span> <span class="n">queue_urls</span><span class="p">:</span>
+        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">"backlog_per_task needs at least one queue URL"</span><span class="p">)</span>
+    <span class="n">sqs_client</span> <span class="o">=</span> <span class="n">_client</span><span class="p">(</span><span class="s2">"sqs"</span><span class="p">,</span> <span class="n">sqs</span><span class="p">)</span>
+    <span class="n">total</span> <span class="o">=</span> <span class="mi">0</span>
+    <span class="k">for</span> <span class="n">url</span> <span class="ow">in</span> <span class="n">queue_urls</span><span class="p">:</span>
+        <span class="n">depth</span> <span class="o">=</span> <span class="n">queue_depth</span><span class="p">(</span><span class="n">url</span><span class="p">,</span> <span class="n">sqs</span><span class="o">=</span><span class="n">sqs_client</span><span class="p">)</span>
+        <span class="n">total</span> <span class="o">+=</span> <span class="n">depth</span><span class="o">.</span><span class="n">pending</span> <span class="k">if</span> <span class="n">include_in_flight</span> <span class="k">else</span> <span class="n">depth</span><span class="o">.</span><span class="n">visible</span>
+    <span class="n">tasks</span> <span class="o">=</span> <span class="n">running_tasks</span><span class="p">(</span><span class="n">cluster</span><span class="p">,</span> <span class="n">service</span><span class="p">,</span> <span class="n">ecs</span><span class="o">=</span><span class="n">ecs</span><span class="p">)</span>
+    <span class="k">return</span> <span class="nb">float</span><span class="p">(</span><span class="n">total</span><span class="p">)</span> <span class="o">/</span> <span class="n">tasks</span> <span class="k">if</span> <span class="n">tasks</span> <span class="k">else</span> <span class="nb">float</span><span class="p">(</span><span class="n">total</span><span class="p">)</span></div>
+
+
+
+<div class="viewcode-block" id="publish_backlog">
+<a class="viewcode-back" href="../../api/queues.html#celery_cloud.queues.publish_backlog">[docs]</a>
+<span class="k">def</span><span class="w"> </span><span class="nf">publish_backlog</span><span class="p">(</span>
+    <span class="n">namespace</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span>
+    <span class="o">*</span><span class="p">,</span>
+    <span class="n">cluster</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span>
+    <span class="n">service</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span>
+    <span class="n">queue_urls</span><span class="p">:</span> <span class="n">Sequence</span><span class="p">[</span><span class="nb">str</span><span class="p">],</span>
+    <span class="n">metric_name</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="n">BACKLOG_METRIC</span><span class="p">,</span>
+    <span class="n">include_in_flight</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">True</span><span class="p">,</span>
+    <span class="n">cloudwatch</span><span class="p">:</span> <span class="n">Any</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+    <span class="n">sqs</span><span class="p">:</span> <span class="n">Any</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+    <span class="n">ecs</span><span class="p">:</span> <span class="n">Any</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+<span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">float</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""Compute :func:`backlog_per_task` and publish it to CloudWatch.</span>
+
+<span class="sd">    The metric has the dimensions ``ClusterName`` and ``ServiceName`` (the values</span>
+<span class="sd">    given here), the ones a target tracking policy refers to.</span>
+
+<span class="sd">    Args:</span>
+<span class="sd">        namespace: CloudWatch namespace of the metric.</span>
+<span class="sd">        cluster: ECS cluster name or ARN.</span>
+<span class="sd">        service: ECS service name or ARN.</span>
+<span class="sd">        queue_urls: URLs of the queues the service consumes.</span>
+<span class="sd">        metric_name: CloudWatch metric name.</span>
+<span class="sd">        include_in_flight: Count messages being processed as backlog.</span>
+<span class="sd">        cloudwatch: A boto3 CloudWatch client (a new one by default).</span>
+<span class="sd">        sqs: A boto3 SQS client (a new one by default).</span>
+<span class="sd">        ecs: A boto3 ECS client (a new one by default).</span>
+
+<span class="sd">    Returns:</span>
+<span class="sd">        float: The published value.</span>
+<span class="sd">    """</span>
+    <span class="n">value</span> <span class="o">=</span> <span class="n">backlog_per_task</span><span class="p">(</span>
+        <span class="n">queue_urls</span><span class="p">,</span>
+        <span class="n">cluster</span><span class="o">=</span><span class="n">cluster</span><span class="p">,</span>
+        <span class="n">service</span><span class="o">=</span><span class="n">service</span><span class="p">,</span>
+        <span class="n">include_in_flight</span><span class="o">=</span><span class="n">include_in_flight</span><span class="p">,</span>
+        <span class="n">sqs</span><span class="o">=</span><span class="n">sqs</span><span class="p">,</span>
+        <span class="n">ecs</span><span class="o">=</span><span class="n">ecs</span><span class="p">,</span>
+    <span class="p">)</span>
+    <span class="n">_client</span><span class="p">(</span><span class="s2">"cloudwatch"</span><span class="p">,</span> <span class="n">cloudwatch</span><span class="p">)</span><span class="o">.</span><span class="n">put_metric_data</span><span class="p">(</span>
+        <span class="n">Namespace</span><span class="o">=</span><span class="n">namespace</span><span class="p">,</span>
+        <span class="n">MetricData</span><span class="o">=</span><span class="p">[</span>
+            <span class="p">{</span>
+                <span class="s2">"MetricName"</span><span class="p">:</span> <span class="n">metric_name</span><span class="p">,</span>
+                <span class="s2">"Dimensions"</span><span class="p">:</span> <span class="p">[</span>
+                    <span class="p">{</span><span class="s2">"Name"</span><span class="p">:</span> <span class="s2">"ClusterName"</span><span class="p">,</span> <span class="s2">"Value"</span><span class="p">:</span> <span class="n">cluster</span><span class="p">},</span>
+                    <span class="p">{</span><span class="s2">"Name"</span><span class="p">:</span> <span class="s2">"ServiceName"</span><span class="p">,</span> <span class="s2">"Value"</span><span class="p">:</span> <span class="n">service</span><span class="p">},</span>
+                <span class="p">],</span>
+                <span class="s2">"Value"</span><span class="p">:</span> <span class="n">value</span><span class="p">,</span>
+                <span class="s2">"Unit"</span><span class="p">:</span> <span class="s2">"Count"</span><span class="p">,</span>
+            <span class="p">}</span>
+        <span class="p">],</span>
+    <span class="p">)</span>
+    <span class="k">return</span> <span class="n">value</span></div>
+
+
+
+<div class="viewcode-block" id="publish_backlog_handler">
+<a class="viewcode-back" href="../../api/queues.html#celery_cloud.queues.publish_backlog_handler">[docs]</a>
+<span class="k">def</span><span class="w"> </span><span class="nf">publish_backlog_handler</span><span class="p">(</span><span class="n">event</span><span class="p">:</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">Any</span><span class="p">],</span> <span class="n">context</span><span class="p">:</span> <span class="nb">object</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">Any</span><span class="p">]:</span>
+<span class="w">    </span><span class="sd">"""Lambda handler that publishes the backlog of one or more ECS services.</span>
+
+<span class="sd">    Schedule it every minute (EventBridge Scheduler) with the services in the</span>
+<span class="sd">    event, so one function serves every service of the cluster::</span>
+
+<span class="sd">        {"targets": [{"cluster": "platform",</span>
+<span class="sd">                      "service": "billing-worker",</span>
+<span class="sd">                      "queue_urls": ["https://sqs..."],</span>
+<span class="sd">                      "namespace": "Platform/Workers"}]}</span>
+
+<span class="sd">    A single target can also be given at the top level of the event.</span>
+
+<span class="sd">    Args:</span>
+<span class="sd">        event: The targets, as described above (see :class:`BacklogTarget`).</span>
+<span class="sd">        context: The Lambda context (unused).</span>
+
+<span class="sd">    Returns:</span>
+<span class="sd">        dict[str, Any]: ``{"published": [{"cluster", "service", "value"}...]}``.</span>
+
+<span class="sd">    Raises:</span>
+<span class="sd">        pydantic.ValidationError: The event does not describe valid targets.</span>
+<span class="sd">    """</span>
+    <span class="n">raw_targets</span> <span class="o">=</span> <span class="n">event</span><span class="p">[</span><span class="s2">"targets"</span><span class="p">]</span> <span class="k">if</span> <span class="s2">"targets"</span> <span class="ow">in</span> <span class="n">event</span> <span class="k">else</span> <span class="p">[</span><span class="n">event</span><span class="p">]</span>
+    <span class="n">targets</span> <span class="o">=</span> <span class="p">[</span><span class="n">BacklogTarget</span><span class="o">.</span><span class="n">model_validate</span><span class="p">(</span><span class="n">item</span><span class="p">)</span> <span class="k">for</span> <span class="n">item</span> <span class="ow">in</span> <span class="n">raw_targets</span><span class="p">]</span>
+    <span class="n">sqs</span><span class="p">,</span> <span class="n">ecs</span><span class="p">,</span> <span class="n">cloudwatch</span> <span class="o">=</span> <span class="p">(</span><span class="n">boto3</span><span class="o">.</span><span class="n">client</span><span class="p">(</span><span class="n">n</span><span class="p">)</span> <span class="k">for</span> <span class="n">n</span> <span class="ow">in</span> <span class="p">(</span><span class="s2">"sqs"</span><span class="p">,</span> <span class="s2">"ecs"</span><span class="p">,</span> <span class="s2">"cloudwatch"</span><span class="p">))</span>
+    <span class="n">published</span> <span class="o">=</span> <span class="p">[]</span>
+    <span class="k">for</span> <span class="n">target</span> <span class="ow">in</span> <span class="n">targets</span><span class="p">:</span>
+        <span class="n">value</span> <span class="o">=</span> <span class="n">publish_backlog</span><span class="p">(</span>
+            <span class="n">target</span><span class="o">.</span><span class="n">namespace</span><span class="p">,</span>
+            <span class="n">cluster</span><span class="o">=</span><span class="n">target</span><span class="o">.</span><span class="n">cluster</span><span class="p">,</span>
+            <span class="n">service</span><span class="o">=</span><span class="n">target</span><span class="o">.</span><span class="n">service</span><span class="p">,</span>
+            <span class="n">queue_urls</span><span class="o">=</span><span class="n">target</span><span class="o">.</span><span class="n">queue_urls</span><span class="p">,</span>
+            <span class="n">metric_name</span><span class="o">=</span><span class="n">target</span><span class="o">.</span><span class="n">metric_name</span><span class="p">,</span>
+            <span class="n">include_in_flight</span><span class="o">=</span><span class="n">target</span><span class="o">.</span><span class="n">include_in_flight</span><span class="p">,</span>
+            <span class="n">cloudwatch</span><span class="o">=</span><span class="n">cloudwatch</span><span class="p">,</span>
+            <span class="n">sqs</span><span class="o">=</span><span class="n">sqs</span><span class="p">,</span>
+            <span class="n">ecs</span><span class="o">=</span><span class="n">ecs</span><span class="p">,</span>
+        <span class="p">)</span>
+        <span class="n">published</span><span class="o">.</span><span class="n">append</span><span class="p">(</span>
+            <span class="p">{</span><span class="s2">"cluster"</span><span class="p">:</span> <span class="n">target</span><span class="o">.</span><span class="n">cluster</span><span class="p">,</span> <span class="s2">"service"</span><span class="p">:</span> <span class="n">target</span><span class="o">.</span><span class="n">service</span><span class="p">,</span> <span class="s2">"value"</span><span class="p">:</span> <span class="n">value</span><span class="p">}</span>
+        <span class="p">)</span>
+    <span class="k">return</span> <span class="p">{</span><span class="s2">"published"</span><span class="p">:</span> <span class="n">published</span><span class="p">}</span></div>
+
+
+
+<span class="n">__all__</span> <span class="o">=</span> <span class="p">[</span>
+    <span class="s2">"BACKLOG_METRIC"</span><span class="p">,</span>
+    <span class="s2">"BacklogTarget"</span><span class="p">,</span>
+    <span class="s2">"QueueDepth"</span><span class="p">,</span>
+    <span class="s2">"backlog_per_task"</span><span class="p">,</span>
+    <span class="s2">"oldest_message_age"</span><span class="p">,</span>
+    <span class="s2">"publish_backlog"</span><span class="p">,</span>
+    <span class="s2">"publish_backlog_handler"</span><span class="p">,</span>
+    <span class="s2">"queue_depth"</span><span class="p">,</span>
+    <span class="s2">"queue_name"</span><span class="p">,</span>
+    <span class="s2">"running_tasks"</span><span class="p">,</span>
+<span class="p">]</span>
+</pre></div>
+
+           </div>
+          </div>
+          <footer>
+
+  <hr/>
+
+  <div role="contentinfo">
+    <p>&#169; Copyright 2025, impalah.</p>
+  </div>
+
+  Built with <a href="https://www.sphinx-doc.org/">Sphinx</a> using a
+    <a href="https://github.com/readthedocs/sphinx_rtd_theme">theme</a>
+    provided by <a href="https://readthedocs.org">Read the Docs</a>.
+   
+
+</footer>
+        </div>
+      </div>
+    </section>
+  </div>
+  <script>
+      jQuery(function () {
+          SphinxRtdTheme.Navigation.enable(true);
+      });
+  </script> 
+
+</body>
+</html>

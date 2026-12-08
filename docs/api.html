@@ -6,7 +6,7 @@
   <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
 
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>API Reference &mdash; Celery Cloud 0.2.0</title>
+  <title>API Reference &mdash; Celery Cloud 0.3.0</title>
       <link rel="stylesheet" type="text/css" href="_static/pygments.css?v=b86133f3" />
       <link rel="stylesheet" type="text/css" href="_static/css/theme.css?v=9edc463e" />
       <link rel="stylesheet" type="text/css" href="_static/copybutton.css?v=76b2166b" />
@@ -15,7 +15,7 @@
     <link rel="canonical" href="/celery-cloud/api.html" />
       <script src="_static/jquery.js?v=5d32c60e"></script>
       <script src="_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
-      <script src="_static/documentation_options.js?v=938c9ccc"></script>
+      <script src="_static/documentation_options.js?v=e259d695"></script>
       <script src="_static/doctools.js?v=fd6eb6e6"></script>
       <script src="_static/sphinx_highlight.js?v=6ffebe34"></script>
       <script src="_static/clipboard.min.js?v=a7894cd8"></script>
@@ -24,7 +24,7 @@
     <link rel="index" title="Index" href="genindex.html" />
     <link rel="search" title="Search" href="search.html" />
     <link rel="next" title="Task API" href="api/tasks.html" />
-    <link rel="prev" title="Operations" href="infrastructure/operations.html" /> 
+    <link rel="prev" title="ECS worker autoscaling" href="infrastructure/ecs-autoscaling.html" /> 
 </head>
 
 <body class="wy-body-for-nav"> 
@@ -49,12 +49,17 @@
               <p class="caption" role="heading"><span class="caption-text">Getting Started</span></p>
 <ul>
 <li class="toctree-l1"><a class="reference internal" href="installation.html">Installation</a></li>
+<li class="toctree-l1"><a class="reference internal" href="upgrading.html">Upgrading to 0.3</a></li>
 <li class="toctree-l1"><a class="reference internal" href="configuration.html">Configuration</a></li>
 <li class="toctree-l1"><a class="reference internal" href="concepts.html">Concepts and behaviour</a></li>
 </ul>
 <p class="caption" role="heading"><span class="caption-text">User Guide</span></p>
 <ul>
 <li class="toctree-l1"><a class="reference internal" href="user-guide.html">User Guide</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">ECS workers</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="ecs-workers.html">Celery workers on ECS</a></li>
 </ul>
 <p class="caption" role="heading"><span class="caption-text">Infrastructure</span></p>
 <ul>
@@ -68,6 +73,8 @@
 <li class="toctree-l2"><a class="reference internal" href="api/logging.html">Logging</a></li>
 <li class="toctree-l2"><a class="reference internal" href="api/exceptions.html">Exceptions</a></li>
 <li class="toctree-l2"><a class="reference internal" href="api/client.html">Client helpers</a></li>
+<li class="toctree-l2"><a class="reference internal" href="api/ecs.html">ECS worker toolkit</a></li>
+<li class="toctree-l2"><a class="reference internal" href="api/queues.html">Queue metrics</a></li>
 <li class="toctree-l2"><a class="reference internal" href="api/runners.html">Lambda handler</a></li>
 <li class="toctree-l2"><a class="reference internal" href="api/strategies.html">Task execution</a></li>
 <li class="toctree-l2"><a class="reference internal" href="api/canvas.html">Workflows and built-in tasks</a></li>
@@ -109,8 +116,9 @@
 <h1>API Reference<a class="headerlink" href="#api-reference" title="Link to this heading"></a></h1>
 <p>Reference of the <code class="docutils literal notranslate"><span class="pre">celery_cloud</span></code> package, generated from the docstrings of the
 source code. Task authors need <a class="reference internal" href="api/tasks.html"><span class="doc">Task API</span></a> and <a class="reference internal" href="api/signals.html"><span class="doc">Signals</span></a>; client
-applications may use <a class="reference internal" href="api/client.html"><span class="doc">Client helpers</span></a>; the rest is for people extending or debugging the
-runner.</p>
+applications may use <a class="reference internal" href="api/client.html"><span class="doc">Client helpers</span></a>; Celery workers on ECS use <a class="reference internal" href="api/ecs.html"><span class="doc">ECS worker toolkit</span></a> and
+<a class="reference internal" href="api/queues.html"><span class="doc">Queue metrics</span></a>; the rest is for people extending or debugging the Lambda runner
+(<code class="docutils literal notranslate"><span class="pre">celery-cloud[lambda]</span></code>).</p>
 <div class="toctree-wrapper compound">
 <p class="caption" role="heading"><span class="caption-text">For task authors</span></p>
 <ul>
@@ -153,6 +161,30 @@ runner.</p>
 <li class="toctree-l2"><a class="reference internal" href="api/client.html#celery_cloud.client.backend_location"><code class="docutils literal notranslate"><span class="pre">backend_location()</span></code></a></li>
 <li class="toctree-l2"><a class="reference internal" href="api/client.html#celery_cloud.client.install"><code class="docutils literal notranslate"><span class="pre">install()</span></code></a></li>
 <li class="toctree-l2"><a class="reference internal" href="api/client.html#celery_cloud.client.revoke"><code class="docutils literal notranslate"><span class="pre">revoke()</span></code></a></li>
+</ul>
+</li>
+</ul>
+</div>
+<div class="toctree-wrapper compound">
+<p class="caption" role="heading"><span class="caption-text">For ECS workers</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="api/ecs.html">ECS worker toolkit</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="api/ecs.html#module-celery_cloud.ecs.config">Configuration</a></li>
+<li class="toctree-l2"><a class="reference internal" href="api/ecs.html#module-celery_cloud.ecs.heartbeat">Heartbeat and health check</a></li>
+<li class="toctree-l2"><a class="reference internal" href="api/ecs.html#module-celery_cloud.ecs.shutdown">Shutdown</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="api/queues.html">Queue metrics</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="api/queues.html#celery_cloud.queues.BACKLOG_METRIC"><code class="docutils literal notranslate"><span class="pre">BACKLOG_METRIC</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="api/queues.html#celery_cloud.queues.BacklogTarget"><code class="docutils literal notranslate"><span class="pre">BacklogTarget</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="api/queues.html#celery_cloud.queues.QueueDepth"><code class="docutils literal notranslate"><span class="pre">QueueDepth</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="api/queues.html#celery_cloud.queues.backlog_per_task"><code class="docutils literal notranslate"><span class="pre">backlog_per_task()</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="api/queues.html#celery_cloud.queues.oldest_message_age"><code class="docutils literal notranslate"><span class="pre">oldest_message_age()</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="api/queues.html#celery_cloud.queues.publish_backlog"><code class="docutils literal notranslate"><span class="pre">publish_backlog()</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="api/queues.html#celery_cloud.queues.publish_backlog_handler"><code class="docutils literal notranslate"><span class="pre">publish_backlog_handler()</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="api/queues.html#celery_cloud.queues.queue_depth"><code class="docutils literal notranslate"><span class="pre">queue_depth()</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="api/queues.html#celery_cloud.queues.queue_name"><code class="docutils literal notranslate"><span class="pre">queue_name()</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="api/queues.html#celery_cloud.queues.running_tasks"><code class="docutils literal notranslate"><span class="pre">running_tasks()</span></code></a></li>
 </ul>
 </li>
 </ul>
@@ -226,7 +258,7 @@ runner.</p>
            </div>
           </div>
           <footer><div class="rst-footer-buttons" role="navigation" aria-label="Footer">
-        <a href="infrastructure/operations.html" class="btn btn-neutral float-left" title="Operations" accesskey="p" rel="prev"><span class="fa fa-arrow-circle-left" aria-hidden="true"></span> Previous</a>
+        <a href="infrastructure/ecs-autoscaling.html" class="btn btn-neutral float-left" title="ECS worker autoscaling" accesskey="p" rel="prev"><span class="fa fa-arrow-circle-left" aria-hidden="true"></span> Previous</a>
         <a href="api/tasks.html" class="btn btn-neutral float-right" title="Task API" accesskey="n" rel="next">Next <span class="fa fa-arrow-circle-right" aria-hidden="true"></span></a>
     </div>
 

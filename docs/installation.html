@@ -6,7 +6,7 @@
   <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
 
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Installation &mdash; Celery Cloud 0.2.0</title>
+  <title>Installation &mdash; Celery Cloud 0.3.0</title>
       <link rel="stylesheet" type="text/css" href="_static/pygments.css?v=b86133f3" />
       <link rel="stylesheet" type="text/css" href="_static/css/theme.css?v=9edc463e" />
       <link rel="stylesheet" type="text/css" href="_static/copybutton.css?v=76b2166b" />
@@ -15,7 +15,7 @@
     <link rel="canonical" href="/celery-cloud/installation.html" />
       <script src="_static/jquery.js?v=5d32c60e"></script>
       <script src="_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
-      <script src="_static/documentation_options.js?v=938c9ccc"></script>
+      <script src="_static/documentation_options.js?v=e259d695"></script>
       <script src="_static/doctools.js?v=fd6eb6e6"></script>
       <script src="_static/sphinx_highlight.js?v=6ffebe34"></script>
       <script src="_static/clipboard.min.js?v=a7894cd8"></script>
@@ -23,7 +23,7 @@
     <script src="_static/js/theme.js"></script>
     <link rel="index" title="Index" href="genindex.html" />
     <link rel="search" title="Search" href="search.html" />
-    <link rel="next" title="Configuration" href="configuration.html" />
+    <link rel="next" title="Upgrading to 0.3" href="upgrading.html" />
     <link rel="prev" title="Celery Cloud Documentation" href="index.html" /> 
 </head>
 
@@ -53,17 +53,23 @@
 <li class="toctree-l2"><a class="reference internal" href="#what-to-install-where">What to install where</a></li>
 <li class="toctree-l2"><a class="reference internal" href="#install-the-client">Install the client</a></li>
 <li class="toctree-l2"><a class="reference internal" href="#install-the-runner-library">Install the runner library</a></li>
+<li class="toctree-l2"><a class="reference internal" href="#install-the-ecs-worker-toolkit">Install the ECS worker toolkit</a></li>
 <li class="toctree-l2"><a class="reference internal" href="#install-from-source">Install from source</a></li>
 <li class="toctree-l2"><a class="reference internal" href="#build-this-documentation">Build this documentation</a></li>
 <li class="toctree-l2"><a class="reference internal" href="#aws-credentials">AWS credentials</a></li>
 </ul>
 </li>
+<li class="toctree-l1"><a class="reference internal" href="upgrading.html">Upgrading to 0.3</a></li>
 <li class="toctree-l1"><a class="reference internal" href="configuration.html">Configuration</a></li>
 <li class="toctree-l1"><a class="reference internal" href="concepts.html">Concepts and behaviour</a></li>
 </ul>
 <p class="caption" role="heading"><span class="caption-text">User Guide</span></p>
 <ul>
 <li class="toctree-l1"><a class="reference internal" href="user-guide.html">User Guide</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">ECS workers</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="ecs-workers.html">Celery workers on ECS</a></li>
 </ul>
 <p class="caption" role="heading"><span class="caption-text">Infrastructure</span></p>
 <ul>
@@ -112,6 +118,7 @@ client does <strong>not</strong> need <code class="docutils literal notranslate"
 </section>
 <section id="what-to-install-where">
 <h2>What to install where<a class="headerlink" href="#what-to-install-where" title="Link to this heading"></a></h2>
+<p><code class="docutils literal notranslate"><span class="pre">celery-cloud</span></code> has a small core and two extras, one per way of running tasks:</p>
 <table class="docutils align-default">
 <colgroup>
 <col style="width: 40.0%" />
@@ -124,19 +131,39 @@ client does <strong>not</strong> need <code class="docutils literal notranslate"
 </thead>
 <tbody>
 <tr class="row-even"><td><p>Client application (sends tasks, reads results)</p></td>
-<td><p><code class="docutils literal notranslate"><span class="pre">pip</span> <span class="pre">install</span> <span class="pre">&quot;celery[sqs,dynamodb]&quot;</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">pip</span> <span class="pre">install</span> <span class="pre">&quot;celery[sqs,dynamodb]&quot;</span></code> (<code class="docutils literal notranslate"><span class="pre">celery-cloud</span></code> is not needed)</p></td>
 </tr>
-<tr class="row-odd"><td><p>Runner, ready-made container image</p></td>
+<tr class="row-odd"><td><p>Lambda runner, ready-made container image</p></td>
 <td><p>Nothing: use the published image (see <a class="reference internal" href="infrastructure/runner-image.html"><span class="doc">Runner image (ECR)</span></a>)</p></td>
 </tr>
-<tr class="row-even"><td><p>Runner with your own code, or local development</p></td>
-<td><p><code class="docutils literal notranslate"><span class="pre">pip</span> <span class="pre">install</span> <span class="pre">celery-cloud</span></code></p></td>
+<tr class="row-even"><td><p>Lambda runner with your own code, or local development</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">pip</span> <span class="pre">install</span> <span class="pre">&quot;celery-cloud[lambda]&quot;</span></code></p></td>
+</tr>
+<tr class="row-odd"><td><p>Celery workers on ECS (see <a class="reference internal" href="ecs-workers.html"><span class="doc">Celery workers on ECS</span></a>)</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">pip</span> <span class="pre">install</span> <span class="pre">&quot;celery-cloud[ecs]&quot;</span></code></p></td>
+</tr>
+<tr class="row-even"><td><p>Backlog metric publisher, task decorator only</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">pip</span> <span class="pre">install</span> <span class="pre">celery-cloud</span></code> (the core)</p></td>
 </tr>
 </tbody>
 </table>
-<p><code class="docutils literal notranslate"><span class="pre">celery-cloud</span></code> installs the runner library (<code class="docutils literal notranslate"><span class="pre">boto3</span></code>, <code class="docutils literal notranslate"><span class="pre">pydantic</span></code>,
-<code class="docutils literal notranslate"><span class="pre">pynamodb</span></code>, <code class="docutils literal notranslate"><span class="pre">loguru</span></code>, <code class="docutils literal notranslate"><span class="pre">tenacity</span></code>, <code class="docutils literal notranslate"><span class="pre">pybreaker</span></code>…). It <strong>does not install
-Celery</strong>, because the runner implements the consumer side by itself.</p>
+<ul class="simple">
+<li><p><strong>The core</strong> (<code class="docutils literal notranslate"><span class="pre">boto3</span></code>, <code class="docutils literal notranslate"><span class="pre">pydantic</span></code>, <code class="docutils literal notranslate"><span class="pre">python-dotenv</span></code>): the <code class="docutils literal notranslate"><span class="pre">&#64;task</span></code> decorator
+and its exceptions, the Celery message protocol, the client helpers
+(<a class="reference internal" href="api/client.html"><span class="doc">Client helpers</span></a>) and the queue metrics (<a class="reference internal" href="api/queues.html"><span class="doc">Queue metrics</span></a>).</p></li>
+<li><p><strong>[lambda]</strong> adds the runner and its DynamoDB backend (<code class="docutils literal notranslate"><span class="pre">pynamodb</span></code>, <code class="docutils literal notranslate"><span class="pre">loguru</span></code>,
+<code class="docutils literal notranslate"><span class="pre">tenacity</span></code>, <code class="docutils literal notranslate"><span class="pre">pybreaker</span></code>, <code class="docutils literal notranslate"><span class="pre">svix-ksuid</span></code>). It does <strong>not</strong> install Celery: the
+runner implements the consumer side by itself.</p></li>
+<li><p><strong>[ecs]</strong> adds <code class="docutils literal notranslate"><span class="pre">celery[sqs]</span></code> (5.5 or newer) and the worker toolkit
+(<a class="reference internal" href="api/ecs.html"><span class="doc">ECS worker toolkit</span></a>).</p></li>
+</ul>
+<div class="admonition warning">
+<p class="admonition-title">Warning</p>
+<p><strong>Changed in 0.3.0.</strong> Up to 0.2, <code class="docutils literal notranslate"><span class="pre">pip</span> <span class="pre">install</span> <span class="pre">celery-cloud</span></code> installed the
+runner. It now installs only the core: the runner needs
+<code class="docutils literal notranslate"><span class="pre">pip</span> <span class="pre">install</span> <span class="pre">&quot;celery-cloud[lambda]&quot;</span></code>. Importing the runner without the extra
+fails with a message that says so. See <a class="reference internal" href="upgrading.html"><span class="doc">Upgrading to 0.3</span></a>.</p>
+</div>
 </section>
 <section id="install-the-client">
 <h2>Install the client<a class="headerlink" href="#install-the-client" title="Link to this heading"></a></h2>
@@ -154,9 +181,9 @@ pip<span class="w"> </span>install<span class="w"> </span><span class="s2">"cele
 <h2>Install the runner library<a class="headerlink" href="#install-the-runner-library" title="Link to this heading"></a></h2>
 <p>You need it to run the runner on your machine (tests, debugging) or to build an
 image that does not start from the published one:</p>
-<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>pip<span class="w"> </span>install<span class="w"> </span>celery-cloud
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>pip<span class="w"> </span>install<span class="w"> </span><span class="s2">"celery-cloud[lambda]"</span>
 <span class="c1"># or</span>
-uv<span class="w"> </span>add<span class="w"> </span>celery-cloud
+uv<span class="w"> </span>add<span class="w"> </span><span class="s2">"celery-cloud[lambda]"</span>
 </pre></div>
 </div>
 <p>Check the installation:</p>
@@ -164,11 +191,29 @@ uv<span class="w"> </span>add<span class="w"> </span>celery-cloud
 </pre></div>
 </div>
 </section>
+<section id="install-the-ecs-worker-toolkit">
+<h2>Install the ECS worker toolkit<a class="headerlink" href="#install-the-ecs-worker-toolkit" title="Link to this heading"></a></h2>
+<p>In the image of a Celery worker that runs on ECS (see <a class="reference internal" href="ecs-workers.html"><span class="doc">Celery workers on ECS</span></a>):</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>pip<span class="w"> </span>install<span class="w"> </span><span class="s2">"celery-cloud[ecs]"</span>
+<span class="c1"># or</span>
+uv<span class="w"> </span>add<span class="w"> </span><span class="s2">"celery-cloud[ecs]"</span>
+</pre></div>
+</div>
+<p>Check the installation:</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>python<span class="w"> </span>-c<span class="w"> </span><span class="s2">"import celery_cloud.ecs as e; print(e.configure_sqs_worker)"</span>
+</pre></div>
+</div>
+<p>Without the extra, the import fails with:</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="ne">ImportError</span><span class="p">:</span> <span class="n">The</span> <span class="n">ECS</span> <span class="n">worker</span> <span class="n">toolkit</span> <span class="n">needs</span> <span class="n">the</span> <span class="s1">'ecs'</span> <span class="n">extra</span> <span class="p">(</span><span class="n">missing</span> <span class="n">module</span>
+<span class="s1">'celery'</span><span class="p">):</span> <span class="n">pip</span> <span class="n">install</span> <span class="s1">'celery-cloud[ecs]'</span>
+</pre></div>
+</div>
+</section>
 <section id="install-from-source">
 <h2>Install from source<a class="headerlink" href="#install-from-source" title="Link to this heading"></a></h2>
 <div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>git<span class="w"> </span>clone<span class="w"> </span>https://github.com/impalah/celery-cloud.git
 <span class="nb">cd</span><span class="w"> </span>celery-cloud
-uv<span class="w"> </span>sync<span class="w">          </span><span class="c1"># runtime + development dependencies</span>
+uv<span class="w"> </span>sync<span class="w"> </span>--all-extras<span class="w">   </span><span class="c1"># runtime, both extras and development dependencies</span>
 make<span class="w"> </span>check<span class="w">       </span><span class="c1"># lint, types and security scan</span>
 make<span class="w"> </span><span class="nb">test</span><span class="w">        </span><span class="c1"># tests with coverage</span>
 </pre></div>
@@ -176,7 +221,7 @@ make<span class="w"> </span><span class="nb">test</span><span class="w">        
 </section>
 <section id="build-this-documentation">
 <h2>Build this documentation<a class="headerlink" href="#build-this-documentation" title="Link to this heading"></a></h2>
-<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>uv<span class="w"> </span>sync<span class="w"> </span>--group<span class="w"> </span>docs
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>uv<span class="w"> </span>sync<span class="w"> </span>--group<span class="w"> </span>docs<span class="w"> </span>--all-extras<span class="w">   </span><span class="c1"># autodoc imports every module</span>
 make<span class="w"> </span>docs<span class="w">          </span><span class="c1"># HTML into docs/</span>
 make<span class="w"> </span>docs-serve<span class="w">    </span><span class="c1"># http://localhost:8000</span>
 </pre></div>
@@ -197,7 +242,7 @@ runner on Lambda uses its execution role; there is nothing to configure.</p>
           </div>
           <footer><div class="rst-footer-buttons" role="navigation" aria-label="Footer">
         <a href="index.html" class="btn btn-neutral float-left" title="Celery Cloud Documentation" accesskey="p" rel="prev"><span class="fa fa-arrow-circle-left" aria-hidden="true"></span> Previous</a>
-        <a href="configuration.html" class="btn btn-neutral float-right" title="Configuration" accesskey="n" rel="next">Next <span class="fa fa-arrow-circle-right" aria-hidden="true"></span></a>
+        <a href="upgrading.html" class="btn btn-neutral float-right" title="Upgrading to 0.3" accesskey="n" rel="next">Next <span class="fa fa-arrow-circle-right" aria-hidden="true"></span></a>
     </div>
 
   <hr/>

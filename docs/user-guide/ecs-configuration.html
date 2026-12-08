@@ -1,0 +1,406 @@
+
+
+<!DOCTYPE html>
+<html class="writer-html5" lang="en" data-content_root="../">
+<head>
+  <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ECS workers: configuration &mdash; Celery Cloud 0.3.0</title>
+      <link rel="stylesheet" type="text/css" href="../_static/pygments.css?v=b86133f3" />
+      <link rel="stylesheet" type="text/css" href="../_static/css/theme.css?v=9edc463e" />
+      <link rel="stylesheet" type="text/css" href="../_static/copybutton.css?v=76b2166b" />
+
+  
+    <link rel="canonical" href="/celery-cloud/user-guide/ecs-configuration.html" />
+      <script src="../_static/jquery.js?v=5d32c60e"></script>
+      <script src="../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
+      <script src="../_static/documentation_options.js?v=e259d695"></script>
+      <script src="../_static/doctools.js?v=fd6eb6e6"></script>
+      <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
+      <script src="../_static/clipboard.min.js?v=a7894cd8"></script>
+      <script src="../_static/copybutton.js?v=f281be69"></script>
+    <script src="../_static/js/theme.js"></script>
+    <link rel="index" title="Index" href="../genindex.html" />
+    <link rel="search" title="Search" href="../search.html" />
+    <link rel="next" title="ECS workers: health check" href="ecs-health.html" />
+    <link rel="prev" title="Celery workers on ECS" href="../ecs-workers.html" /> 
+</head>
+
+<body class="wy-body-for-nav"> 
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side">
+      <div class="wy-side-scroll">
+        <div class="wy-side-nav-search"  style="background: #2980B9" >
+
+          
+          
+          <a href="../index.html" class="icon icon-home">
+            Celery Cloud
+          </a>
+<div role="search">
+  <form id="rtd-search-form" class="wy-form" action="../search.html" method="get">
+    <input type="text" name="q" placeholder="Search docs" aria-label="Search docs" />
+    <input type="hidden" name="check_keywords" value="yes" />
+    <input type="hidden" name="area" value="default" />
+  </form>
+</div>
+        </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Navigation menu">
+              <p class="caption" role="heading"><span class="caption-text">Getting Started</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../installation.html">Installation</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../upgrading.html">Upgrading to 0.3</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../configuration.html">Configuration</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../concepts.html">Concepts and behaviour</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">User Guide</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../user-guide.html">User Guide</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">ECS workers</span></p>
+<ul class="current">
+<li class="toctree-l1 current"><a class="reference internal" href="../ecs-workers.html">Celery workers on ECS</a><ul class="current">
+<li class="toctree-l2"><a class="reference internal" href="../ecs-workers.html#install">Install</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../ecs-workers.html#the-client-does-not-change">The client does not change</a></li>
+<li class="toctree-l2 current"><a class="reference internal" href="../ecs-workers.html#guides">Guides</a><ul class="current">
+<li class="toctree-l3 current"><a class="current reference internal" href="#">ECS workers: configuration</a><ul>
+<li class="toctree-l4"><a class="reference internal" href="#the-example-app">The example app</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#what-configure-sqs-worker-sets">What configure_sqs_worker sets</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#merging-the-transport-options">Merging the transport options</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#the-visibility-timeout-belongs-to-the-queue">The visibility timeout belongs to the queue</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#logging">Logging</a></li>
+</ul>
+</li>
+<li class="toctree-l3"><a class="reference internal" href="ecs-health.html">ECS workers: health check</a></li>
+<li class="toctree-l3"><a class="reference internal" href="ecs-autoscaling.html">ECS workers: autoscaling</a></li>
+<li class="toctree-l3"><a class="reference internal" href="ecs-shutdown.html">ECS workers: shutdown</a></li>
+</ul>
+</li>
+</ul>
+</li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Infrastructure</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../infrastructure.html">Infrastructure</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Reference</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../api.html">API Reference</a></li>
+</ul>
+
+        </div>
+      </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="Mobile navigation menu"  style="background: #2980B9" >
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="../index.html">Celery Cloud</a>
+      </nav>
+
+      <div class="wy-nav-content">
+        <div class="rst-content">
+          <div role="navigation" aria-label="Page navigation">
+  <ul class="wy-breadcrumbs">
+      <li><a href="../index.html" class="icon icon-home" aria-label="Home"></a></li>
+          <li class="breadcrumb-item"><a href="../ecs-workers.html">Celery workers on ECS</a></li>
+      <li class="breadcrumb-item active">ECS workers: configuration</li>
+      <li class="wy-breadcrumbs-aside">
+            <a href="../_sources/user-guide/ecs-configuration.rst.txt" rel="nofollow"> View page source</a>
+      </li>
+  </ul>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+           <div itemprop="articleBody">
+             
+  <section id="ecs-workers-configuration">
+<h1>ECS workers: configuration<a class="headerlink" href="#ecs-workers-configuration" title="Link to this heading"></a></h1>
+<p>A worker is an ordinary Celery app. <code class="xref py py-func docutils literal notranslate"><span class="pre">configure_sqs_worker()</span></code>
+adds the SQS broker settings and the defaults that make a worker safe on SQS.</p>
+<section id="the-example-app">
+<h2>The example app<a class="headerlink" href="#the-example-app" title="Link to this heading"></a></h2>
+<div class="literal-block-wrapper docutils container" id="id1">
+<div class="code-block-caption"><span class="caption-text">celery_app.py</span><a class="headerlink" href="#id1" title="Link to this code"></a></div>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="sd">"""Celery application of a worker that runs on ECS and consumes SQS queues.</span>
+
+<span class="sd">An ordinary Celery app: celery-cloud[ecs] only adds the SQS settings, the</span>
+<span class="sd">heartbeat for the container health check and the soft shutdown. The queues</span>
+<span class="sd">already exist (created by the infrastructure); their URLs come from the</span>
+<span class="sd">environment of the ECS task.</span>
+<span class="sd">"""</span>
+
+<span class="kn">import</span><span class="w"> </span><span class="nn">os</span>
+
+<span class="kn">from</span><span class="w"> </span><span class="nn">celery</span><span class="w"> </span><span class="kn">import</span> <span class="n">Celery</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">celery.signals</span><span class="w"> </span><span class="kn">import</span> <span class="n">worker_ready</span>
+
+<span class="kn">from</span><span class="w"> </span><span class="nn">celery_cloud.ecs</span><span class="w"> </span><span class="kn">import</span> <span class="p">(</span>
+    <span class="n">QueueSpec</span><span class="p">,</span>
+    <span class="n">check_queue_visibility</span><span class="p">,</span>
+    <span class="n">configure_sqs_worker</span><span class="p">,</span>
+    <span class="n">install_heartbeat</span><span class="p">,</span>
+    <span class="n">shutdown_budget</span><span class="p">,</span>
+<span class="p">)</span>
+
+<span class="n">REGION</span> <span class="o">=</span> <span class="n">os</span><span class="o">.</span><span class="n">environ</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"AWS_REGION"</span><span class="p">,</span> <span class="s2">"eu-west-1"</span><span class="p">)</span>
+
+<span class="n">QUEUES</span> <span class="o">=</span> <span class="p">{</span>
+    <span class="c1"># short tasks: invoices, e-mails...</span>
+    <span class="s2">"default"</span><span class="p">:</span> <span class="n">QueueSpec</span><span class="p">(</span><span class="n">url</span><span class="o">=</span><span class="n">os</span><span class="o">.</span><span class="n">environ</span><span class="p">[</span><span class="s2">"DEFAULT_QUEUE_URL"</span><span class="p">],</span> <span class="n">max_task_seconds</span><span class="o">=</span><span class="mi">300</span><span class="p">),</span>
+    <span class="c1"># reports that can take hours: the queue needs a VisibilityTimeout above 4 h</span>
+    <span class="s2">"long"</span><span class="p">:</span> <span class="n">QueueSpec</span><span class="p">(</span><span class="n">url</span><span class="o">=</span><span class="n">os</span><span class="o">.</span><span class="n">environ</span><span class="p">[</span><span class="s2">"LONG_QUEUE_URL"</span><span class="p">],</span> <span class="n">max_task_seconds</span><span class="o">=</span><span class="mi">4</span> <span class="o">*</span> <span class="mi">3600</span><span class="p">),</span>
+<span class="p">}</span>
+
+<span class="n">app</span> <span class="o">=</span> <span class="n">Celery</span><span class="p">(</span><span class="s2">"billing"</span><span class="p">,</span> <span class="n">include</span><span class="o">=</span><span class="p">[</span><span class="s2">"tasks"</span><span class="p">])</span>
+<span class="n">app</span><span class="o">.</span><span class="n">conf</span><span class="o">.</span><span class="n">update</span><span class="p">(</span>
+    <span class="n">task_default_queue</span><span class="o">=</span><span class="s2">"default"</span><span class="p">,</span>
+    <span class="n">task_routes</span><span class="o">=</span><span class="p">{</span><span class="s2">"tasks.rebuild_report"</span><span class="p">:</span> <span class="p">{</span><span class="s2">"queue"</span><span class="p">:</span> <span class="s2">"long"</span><span class="p">}},</span>
+    <span class="c1"># the result backend is your choice (Redis, a database...); None to ignore results</span>
+    <span class="n">result_backend</span><span class="o">=</span><span class="n">os</span><span class="o">.</span><span class="n">environ</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"RESULT_BACKEND"</span><span class="p">),</span>
+<span class="p">)</span>
+
+<span class="n">configure_sqs_worker</span><span class="p">(</span>
+    <span class="n">app</span><span class="p">,</span>
+    <span class="n">region</span><span class="o">=</span><span class="n">REGION</span><span class="p">,</span>
+    <span class="n">queues</span><span class="o">=</span><span class="n">QUEUES</span><span class="p">,</span>
+    <span class="c1"># stopTimeout of the container definition is 120 s: 110 s for running tasks</span>
+    <span class="n">soft_shutdown_timeout</span><span class="o">=</span><span class="n">shutdown_budget</span><span class="p">(</span><span class="n">stop_timeout</span><span class="o">=</span><span class="mi">120</span><span class="p">),</span>
+<span class="p">)</span>
+<span class="n">install_heartbeat</span><span class="p">(</span><span class="n">app</span><span class="p">)</span>  <span class="c1"># /tmp/celery-heartbeat, read by the container health check</span>
+
+
+<span class="nd">@worker_ready</span><span class="o">.</span><span class="n">connect</span>
+<span class="k">def</span><span class="w"> </span><span class="nf">warn_about_short_visibility</span><span class="p">(</span><span class="n">sender</span><span class="p">,</span> <span class="o">**</span><span class="n">kwargs</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">"""Log a warning if a queue would deliver a running task again."""</span>
+    <span class="n">check_queue_visibility</span><span class="p">(</span><span class="n">app</span><span class="p">,</span> <span class="n">QUEUES</span><span class="p">)</span>
+</pre></div>
+</div>
+</div>
+<div class="literal-block-wrapper docutils container" id="id2">
+<div class="code-block-caption"><span class="caption-text">tasks.py</span><a class="headerlink" href="#id2" title="Link to this code"></a></div>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="sd">"""Tasks of the ECS worker example.</span>
+
+<span class="sd">A worker can be stopped at any time (deployments, scale in, Spot interruptions):</span>
+<span class="sd">a task that does not finish within the shutdown budget runs again from the start</span>
+<span class="sd">in another worker. Write tasks so that running them twice is harmless.</span>
+<span class="sd">"""</span>
+
+<span class="kn">from</span><span class="w"> </span><span class="nn">celery_app</span><span class="w"> </span><span class="kn">import</span> <span class="n">app</span>
+
+<span class="c1"># Stand-ins for your database: what was already done survives a restart there</span>
+<span class="n">SENT_INVOICES</span><span class="p">:</span> <span class="nb">set</span><span class="p">[</span><span class="nb">int</span><span class="p">]</span> <span class="o">=</span> <span class="nb">set</span><span class="p">()</span>
+<span class="n">REPORT_PROGRESS</span><span class="p">:</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="nb">int</span><span class="p">]</span> <span class="o">=</span> <span class="p">{}</span>
+<span class="n">REPORTS</span><span class="p">:</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="nb">list</span><span class="p">[</span><span class="nb">int</span><span class="p">]]</span> <span class="o">=</span> <span class="p">{}</span>
+
+
+<span class="nd">@app</span><span class="o">.</span><span class="n">task</span><span class="p">(</span><span class="n">name</span><span class="o">=</span><span class="s2">"tasks.send_invoice"</span><span class="p">)</span>
+<span class="k">def</span><span class="w"> </span><span class="nf">send_invoice</span><span class="p">(</span><span class="n">invoice_id</span><span class="p">:</span> <span class="nb">int</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">str</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""Short task, idempotent with a key: a second delivery sends nothing."""</span>
+    <span class="k">if</span> <span class="n">invoice_id</span> <span class="ow">in</span> <span class="n">SENT_INVOICES</span><span class="p">:</span>
+        <span class="k">return</span> <span class="s2">"already sent"</span>
+    <span class="c1"># ... send it ...</span>
+    <span class="n">SENT_INVOICES</span><span class="o">.</span><span class="n">add</span><span class="p">(</span><span class="n">invoice_id</span><span class="p">)</span>
+    <span class="k">return</span> <span class="s2">"sent"</span>
+
+
+<span class="nd">@app</span><span class="o">.</span><span class="n">task</span><span class="p">(</span><span class="n">name</span><span class="o">=</span><span class="s2">"tasks.rebuild_report"</span><span class="p">,</span> <span class="n">bind</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+<span class="k">def</span><span class="w"> </span><span class="nf">rebuild_report</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">report_id</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">rows</span><span class="p">:</span> <span class="nb">int</span><span class="p">,</span> <span class="n">chunk</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="mi">1000</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">int</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""Long task that resumes: it records its progress after each chunk.</span>
+
+<span class="sd">    If the worker is stopped halfway, the message comes back to the queue and</span>
+<span class="sd">    the next worker continues from the last chunk recorded.</span>
+<span class="sd">    """</span>
+    <span class="n">done</span> <span class="o">=</span> <span class="n">REPORT_PROGRESS</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="n">report_id</span><span class="p">,</span> <span class="mi">0</span><span class="p">)</span>
+    <span class="n">lines</span> <span class="o">=</span> <span class="n">REPORTS</span><span class="o">.</span><span class="n">setdefault</span><span class="p">(</span><span class="n">report_id</span><span class="p">,</span> <span class="p">[])</span>
+    <span class="k">while</span> <span class="n">done</span> <span class="o">&lt;</span> <span class="n">rows</span><span class="p">:</span>
+        <span class="n">end</span> <span class="o">=</span> <span class="nb">min</span><span class="p">(</span><span class="n">done</span> <span class="o">+</span> <span class="n">chunk</span><span class="p">,</span> <span class="n">rows</span><span class="p">)</span>
+        <span class="n">lines</span><span class="o">.</span><span class="n">extend</span><span class="p">(</span><span class="nb">range</span><span class="p">(</span><span class="n">done</span><span class="p">,</span> <span class="n">end</span><span class="p">))</span>  <span class="c1"># ... the real work on this chunk ...</span>
+        <span class="n">done</span> <span class="o">=</span> <span class="n">end</span>
+        <span class="n">REPORT_PROGRESS</span><span class="p">[</span><span class="n">report_id</span><span class="p">]</span> <span class="o">=</span> <span class="n">done</span>  <span class="c1"># commit it with the chunk</span>
+    <span class="k">return</span> <span class="nb">len</span><span class="p">(</span><span class="n">lines</span><span class="p">)</span>
+</pre></div>
+</div>
+</div>
+<p>Start it as any Celery worker, one ECS service per group of queues:</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>celery<span class="w"> </span>--app<span class="w"> </span>celery_app<span class="w"> </span>worker<span class="w"> </span>--queues<span class="w"> </span>default<span class="w"> </span>--concurrency<span class="w"> </span><span class="m">2</span>
+celery<span class="w"> </span>--app<span class="w"> </span>celery_app<span class="w"> </span>worker<span class="w"> </span>--queues<span class="w"> </span>long<span class="w"> </span>--concurrency<span class="w"> </span><span class="m">1</span>
+</pre></div>
+</div>
+</section>
+<section id="what-configure-sqs-worker-sets">
+<h2>What configure_sqs_worker sets<a class="headerlink" href="#what-configure-sqs-worker-sets" title="Link to this heading"></a></h2>
+<table class="docutils align-default">
+<colgroup>
+<col style="width: 35.0%" />
+<col style="width: 20.0%" />
+<col style="width: 45.0%" />
+</colgroup>
+<thead>
+<tr class="row-odd"><th class="head"><p>Setting</p></th>
+<th class="head"><p>Value</p></th>
+<th class="head"><p>Why</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">broker_url</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">sqs://</span></code></p></td>
+<td><p>Credentials come from the task role, never from the URL. Another broker
+already set raises <code class="docutils literal notranslate"><span class="pre">ValueError</span></code>.</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">broker_transport_options</span></code></p></td>
+<td><p>merged</p></td>
+<td><p>See <a class="reference internal" href="#merging-the-transport-options">Merging the transport options</a>.</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">task_acks_late</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">True</span></code></p></td>
+<td><p>The message is deleted when the task <strong>finishes</strong>, not when it starts: a
+worker that dies leaves it in the queue.</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">task_reject_on_worker_lost</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">True</span></code></p></td>
+<td><p>If a pool process is killed (OOM…), the message goes back to the queue
+instead of being acknowledged.</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">worker_prefetch_multiplier</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">prefetch</span></code> (1)</p></td>
+<td><p>Each process reserves one message at a time; reserved messages are invisible
+to other workers and long tasks would block them.</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">broker_connection_retry_on_startup</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">True</span></code></p></td>
+<td><p>Keep retrying if SQS is not reachable when the container starts.</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">worker_soft_shutdown_timeout</span></code> and <code class="docutils literal notranslate"><span class="pre">worker_enable_soft_shutdown_on_idle</span></code></p></td>
+<td><p>the budget, <code class="docutils literal notranslate"><span class="pre">True</span></code></p></td>
+<td><p>Only with <code class="docutils literal notranslate"><span class="pre">soft_shutdown_timeout</span></code>; see <a class="reference internal" href="ecs-shutdown.html"><span class="doc">ECS workers: shutdown</span></a>.</p></td>
+</tr>
+</tbody>
+</table>
+<p>A setting your app already changed from Celery’s default is <strong>kept</strong>, with a
+warning in the <code class="docutils literal notranslate"><span class="pre">celery_cloud.ecs</span></code> logger: the project has the last word.</p>
+</section>
+<section id="merging-the-transport-options">
+<h2>Merging the transport options<a class="headerlink" href="#merging-the-transport-options" title="Link to this heading"></a></h2>
+<p>Projects often have their own <code class="docutils literal notranslate"><span class="pre">broker_transport_options</span></code> (an STS role, a backoff
+policy per queue…). Assigning a new dict would lose them silently. The options
+are merged instead:</p>
+<ul class="simple">
+<li><p>keys the project set are kept; <code class="docutils literal notranslate"><span class="pre">region</span></code> must match, <code class="docutils literal notranslate"><span class="pre">wait_time_seconds</span></code> (long
+polling, 20 s by default) is only set when absent;</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">predefined_queues</span></code> is merged queue by queue: a queue keeps its other keys,
+new queues are added, and a queue defined with a <strong>different URL</strong> raises
+<code class="docutils literal notranslate"><span class="pre">ValueError</span></code> instead of one of them winning.</p></li>
+</ul>
+<div class="literal-block-wrapper docutils container" id="id3">
+<div class="code-block-caption"><span class="caption-text">merge_existing_options.py</span><a class="headerlink" href="#id3" title="Link to this code"></a></div>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="sd">"""A project that already has its own SQS transport options keeps them.</span>
+
+<span class="sd">configure_sqs_worker merges: the extra keys of the project (an STS role here)</span>
+<span class="sd">and the options of a queue (a backoff policy) stay, the new queue is added.</span>
+<span class="sd">"""</span>
+
+<span class="kn">from</span><span class="w"> </span><span class="nn">celery</span><span class="w"> </span><span class="kn">import</span> <span class="n">Celery</span>
+
+<span class="kn">from</span><span class="w"> </span><span class="nn">celery_cloud.ecs</span><span class="w"> </span><span class="kn">import</span> <span class="n">QueueSpec</span><span class="p">,</span> <span class="n">configure_sqs_worker</span>
+
+<span class="n">ACCOUNT_URL</span> <span class="o">=</span> <span class="s2">"https://sqs.eu-west-1.amazonaws.com/123456789012"</span>
+
+<span class="n">app</span> <span class="o">=</span> <span class="n">Celery</span><span class="p">(</span><span class="s2">"billing"</span><span class="p">)</span>
+<span class="n">app</span><span class="o">.</span><span class="n">conf</span><span class="o">.</span><span class="n">broker_transport_options</span> <span class="o">=</span> <span class="p">{</span>
+    <span class="s2">"region"</span><span class="p">:</span> <span class="s2">"eu-west-1"</span><span class="p">,</span>
+    <span class="s2">"sts_role_arn"</span><span class="p">:</span> <span class="s2">"arn:aws:iam::123456789012:role/billing-queues"</span><span class="p">,</span>
+    <span class="s2">"predefined_queues"</span><span class="p">:</span> <span class="p">{</span>
+        <span class="s2">"default"</span><span class="p">:</span> <span class="p">{</span>
+            <span class="s2">"url"</span><span class="p">:</span> <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">ACCOUNT_URL</span><span class="si">}</span><span class="s2">/default"</span><span class="p">,</span>
+            <span class="s2">"backoff_policy"</span><span class="p">:</span> <span class="p">{</span><span class="mi">1</span><span class="p">:</span> <span class="mi">10</span><span class="p">,</span> <span class="mi">2</span><span class="p">:</span> <span class="mi">20</span><span class="p">,</span> <span class="mi">3</span><span class="p">:</span> <span class="mi">40</span><span class="p">},</span>
+            <span class="s2">"backoff_tasks"</span><span class="p">:</span> <span class="p">[</span><span class="s2">"tasks.send_invoice"</span><span class="p">],</span>
+        <span class="p">},</span>
+    <span class="p">},</span>
+<span class="p">}</span>
+
+<span class="n">configure_sqs_worker</span><span class="p">(</span>
+    <span class="n">app</span><span class="p">,</span>
+    <span class="n">region</span><span class="o">=</span><span class="s2">"eu-west-1"</span><span class="p">,</span>
+    <span class="n">queues</span><span class="o">=</span><span class="p">{</span>
+        <span class="s2">"default"</span><span class="p">:</span> <span class="n">QueueSpec</span><span class="p">(</span><span class="n">url</span><span class="o">=</span><span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">ACCOUNT_URL</span><span class="si">}</span><span class="s2">/default"</span><span class="p">),</span>
+        <span class="s2">"long"</span><span class="p">:</span> <span class="n">QueueSpec</span><span class="p">(</span><span class="n">url</span><span class="o">=</span><span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">ACCOUNT_URL</span><span class="si">}</span><span class="s2">/long"</span><span class="p">),</span>
+    <span class="p">},</span>
+<span class="p">)</span>
+
+<span class="k">if</span> <span class="vm">__name__</span> <span class="o">==</span> <span class="s2">"__main__"</span><span class="p">:</span>
+    <span class="kn">from</span><span class="w"> </span><span class="nn">pprint</span><span class="w"> </span><span class="kn">import</span> <span class="n">pprint</span>
+
+    <span class="n">pprint</span><span class="p">(</span><span class="n">app</span><span class="o">.</span><span class="n">conf</span><span class="o">.</span><span class="n">broker_transport_options</span><span class="p">)</span>
+    <span class="c1"># {'predefined_queues': {'default': {'backoff_policy': {1: 10, 2: 20, 3: 40},</span>
+    <span class="c1">#                                    'backoff_tasks': ['tasks.send_invoice'],</span>
+    <span class="c1">#                                    'url': '.../default'},</span>
+    <span class="c1">#                        'long': {'url': '.../long'}},</span>
+    <span class="c1">#  'region': 'eu-west-1',</span>
+    <span class="c1">#  'sts_role_arn': 'arn:aws:iam::123456789012:role/billing-queues',</span>
+    <span class="c1">#  'wait_time_seconds': 20}</span>
+</pre></div>
+</div>
+</div>
+<p><code class="xref py py-func docutils literal notranslate"><span class="pre">sqs_transport_options()</span></code> does the merge alone, without
+touching the app.</p>
+</section>
+<section id="the-visibility-timeout-belongs-to-the-queue">
+<h2>The visibility timeout belongs to the queue<a class="headerlink" href="#the-visibility-timeout-belongs-to-the-queue" title="Link to this heading"></a></h2>
+<p>With <code class="docutils literal notranslate"><span class="pre">predefined_queues</span></code> kombu neither creates the queues nor sends a visibility
+timeout when it receives: the <code class="docutils literal notranslate"><span class="pre">VisibilityTimeout</span></code> <strong>attribute of each queue</strong> is
+the one that counts (the <code class="docutils literal notranslate"><span class="pre">visibility_timeout</span></code> transport option only applies to
+queues kombu creates).</p>
+<p>If a task runs longer than that, its message becomes visible again while it is
+still running and another worker runs it a second time. Give each queue a
+<code class="docutils literal notranslate"><span class="pre">VisibilityTimeout</span></code> above its longest task (up to 12 hours), which usually means
+one queue for short tasks and one for long ones.</p>
+<p><code class="xref py py-func docutils literal notranslate"><span class="pre">check_queue_visibility()</span></code> reads the real attribute of every
+queue and compares it with <code class="xref py py-attr docutils literal notranslate"><span class="pre">max_task_seconds</span></code> (or
+the app’s <code class="docutils literal notranslate"><span class="pre">task_time_limit</span></code>); the example calls it on <code class="docutils literal notranslate"><span class="pre">worker_ready</span></code> and logs a
+warning such as:</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">Queue</span> <span class="s1">'long'</span><span class="p">:</span> <span class="n">VisibilityTimeout</span> <span class="mi">3600</span> <span class="n">s</span> <span class="ow">is</span> <span class="n">shorter</span> <span class="n">than</span> <span class="n">its</span> <span class="n">longest</span> <span class="n">task</span> <span class="p">(</span><span class="mi">14400</span> <span class="n">s</span><span class="p">);</span>
+<span class="n">a</span> <span class="n">running</span> <span class="n">task</span> <span class="n">can</span> <span class="n">be</span> <span class="n">delivered</span> <span class="n">again</span> <span class="p">(</span><span class="n">SQS</span> <span class="n">allows</span> <span class="n">up</span> <span class="n">to</span> <span class="mi">43200</span> <span class="n">s</span><span class="p">)</span>
+</pre></div>
+</div>
+<p>The task role needs <code class="docutils literal notranslate"><span class="pre">sqs:GetQueueAttributes</span></code> for it (it already does to consume).</p>
+</section>
+<section id="logging">
+<h2>Logging<a class="headerlink" href="#logging" title="Link to this heading"></a></h2>
+<p>The toolkit logs with the standard <a class="reference external" href="https://docs.python.org/3/library/logging.html#module-logging" title="(in Python v3.15)"><code class="xref py py-mod docutils literal notranslate"><span class="pre">logging</span></code></a> module, logger
+<code class="docutils literal notranslate"><span class="pre">celery_cloud.ecs</span></code>, so it goes wherever the worker’s logging goes. It does not use
+the loguru logger of the Lambda runner.</p>
+</section>
+</section>
+
+
+           </div>
+          </div>
+          <footer><div class="rst-footer-buttons" role="navigation" aria-label="Footer">
+        <a href="../ecs-workers.html" class="btn btn-neutral float-left" title="Celery workers on ECS" accesskey="p" rel="prev"><span class="fa fa-arrow-circle-left" aria-hidden="true"></span> Previous</a>
+        <a href="ecs-health.html" class="btn btn-neutral float-right" title="ECS workers: health check" accesskey="n" rel="next">Next <span class="fa fa-arrow-circle-right" aria-hidden="true"></span></a>
+    </div>
+
+  <hr/>
+
+  <div role="contentinfo">
+    <p>&#169; Copyright 2025, impalah.</p>
+  </div>
+
+  Built with <a href="https://www.sphinx-doc.org/">Sphinx</a> using a
+    <a href="https://github.com/readthedocs/sphinx_rtd_theme">theme</a>
+    provided by <a href="https://readthedocs.org">Read the Docs</a>.
+   
+
+</footer>
+        </div>
+      </div>
+    </section>
+  </div>
+  <script>
+      jQuery(function () {
+          SphinxRtdTheme.Navigation.enable(true);
+      });
+  </script> 
+
+</body>
+</html>

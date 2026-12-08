@@ -238,7 +238,8 @@ Serializers and compression
 ---------------------------
 
 JSON works out of the box. MessagePack and YAML need an extra
-(``pip install celery-cloud[msgpack]`` / ``[yaml]``, in the runner image). Compression
+(``pip install "celery-cloud[lambda,msgpack]"`` / ``[lambda,yaml]``; the published
+runner image has both). Compression
 with ``gzip`` (which kombu implements as zlib; a real gzip stream is accepted too),
 ``bzip2`` and ``lzma`` is understood. ``pickle`` is refused on purpose: unpickling a
 message from a queue executes arbitrary code. Brotli and zstd are not supported.
@@ -360,12 +361,51 @@ The timeouts that interact:
      - Your choice: always set it.
 
 Work that can take longer than 15 minutes does not fit this runner. Split it into
-steps that each fit (sending a new task for the next step), or start the long job
-from a short task in a service meant for it (AWS Step Functions, ECS/Fargate, AWS
-Batch) and have the client poll for its outcome.
+steps that each fit (sending a new task for the next step), run it on Celery workers
+on ECS (see `Lambda runner or ECS workers`_), or start the long job from a short task
+in a service meant for it (AWS Step Functions, AWS Batch) and have the client poll for
+its outcome.
+
+Lambda runner or ECS workers
+----------------------------
+
+This page describes the Lambda runner. The ``ecs`` extra takes the other road: it
+keeps real Celery workers and helps them run on ECS (see :doc:`ecs-workers`).
+
+.. list-table::
+   :header-rows: 1
+   :widths: 25 37 38
+
+   * - Concern
+     - Lambda runner
+     - ECS workers
+   * - Longest task
+     - 15 minutes, the Lambda limit
+     - No limit, but a stop (deploy, scale in, Spot) re-runs unfinished tasks after
+       the shutdown budget: make them idempotent or resumable
+   * - Cost at rest
+     - None: Lambda only runs when there are messages
+     - The running tasks; autoscaling on the backlog per task keeps it low
+   * - Connections
+     - Opened per invocation (or per warm environment)
+     - Long-lived pools, prefork processes, VPC resources
+   * - Celery features
+     - Reimplemented by the runner (this page lists the differences)
+     - All of Celery: canvas, beat, rate limits, task classes...
+   * - Remote control (``inspect``, ``control``)
+     - Not available
+     - Not available on SQS (no broadcast): health comes from a heartbeat file
+   * - Results
+     - DynamoDB (Celery's DynamoDB backend format)
+     - Any Celery result backend
+   * - Install
+     - ``celery-cloud[lambda]`` or the published image
+     - ``celery-cloud[ecs]`` in the worker image
 
 Known limitations
 -----------------
+
+These are the limitations of the Lambda runner.
 
 * Every task, local or remote, must finish in less than 15 minutes (see
   `Execution time limit`_).

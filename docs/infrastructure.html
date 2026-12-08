@@ -6,7 +6,7 @@
   <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
 
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Infrastructure &mdash; Celery Cloud 0.2.0</title>
+  <title>Infrastructure &mdash; Celery Cloud 0.3.0</title>
       <link rel="stylesheet" type="text/css" href="_static/pygments.css?v=b86133f3" />
       <link rel="stylesheet" type="text/css" href="_static/css/theme.css?v=9edc463e" />
       <link rel="stylesheet" type="text/css" href="_static/copybutton.css?v=76b2166b" />
@@ -15,7 +15,7 @@
     <link rel="canonical" href="/celery-cloud/infrastructure.html" />
       <script src="_static/jquery.js?v=5d32c60e"></script>
       <script src="_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
-      <script src="_static/documentation_options.js?v=938c9ccc"></script>
+      <script src="_static/documentation_options.js?v=e259d695"></script>
       <script src="_static/doctools.js?v=fd6eb6e6"></script>
       <script src="_static/sphinx_highlight.js?v=6ffebe34"></script>
       <script src="_static/clipboard.min.js?v=a7894cd8"></script>
@@ -382,7 +382,7 @@ window.runMermaid = runMermaid;</script>
     <link rel="index" title="Index" href="genindex.html" />
     <link rel="search" title="Search" href="search.html" />
     <link rel="next" title="SQS queue" href="infrastructure/sqs-queue.html" />
-    <link rel="prev" title="Client: revoking tasks" href="user-guide/client-revoke.html" /> 
+    <link rel="prev" title="ECS workers: shutdown" href="user-guide/ecs-shutdown.html" /> 
 </head>
 
 <body class="wy-body-for-nav"> 
@@ -407,12 +407,17 @@ window.runMermaid = runMermaid;</script>
               <p class="caption" role="heading"><span class="caption-text">Getting Started</span></p>
 <ul>
 <li class="toctree-l1"><a class="reference internal" href="installation.html">Installation</a></li>
+<li class="toctree-l1"><a class="reference internal" href="upgrading.html">Upgrading to 0.3</a></li>
 <li class="toctree-l1"><a class="reference internal" href="configuration.html">Configuration</a></li>
 <li class="toctree-l1"><a class="reference internal" href="concepts.html">Concepts and behaviour</a></li>
 </ul>
 <p class="caption" role="heading"><span class="caption-text">User Guide</span></p>
 <ul>
 <li class="toctree-l1"><a class="reference internal" href="user-guide.html">User Guide</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">ECS workers</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="ecs-workers.html">Celery workers on ECS</a></li>
 </ul>
 <p class="caption" role="heading"><span class="caption-text">Infrastructure</span></p>
 <ul class="current">
@@ -426,6 +431,8 @@ window.runMermaid = runMermaid;</script>
 <li class="toctree-l2"><a class="reference internal" href="infrastructure/periodic-tasks.html">Periodic tasks (replacing celery beat)</a></li>
 <li class="toctree-l2"><a class="reference internal" href="infrastructure/queues-and-priorities.html">Several queues, priorities and rate limits</a></li>
 <li class="toctree-l2"><a class="reference internal" href="infrastructure/operations.html">Operations</a></li>
+<li class="toctree-l2"><a class="reference internal" href="infrastructure/ecs-service.html">ECS worker service</a></li>
+<li class="toctree-l2"><a class="reference internal" href="infrastructure/ecs-autoscaling.html">ECS worker autoscaling</a></li>
 <li class="toctree-l2"><a class="reference internal" href="#conventions-of-the-guides">Conventions of the guides</a></li>
 </ul>
 </li>
@@ -461,7 +468,7 @@ window.runMermaid = runMermaid;</script>
              
   <section id="infrastructure">
 <span id="id1"></span><h1>Infrastructure<a class="headerlink" href="#infrastructure" title="Link to this heading"></a></h1>
-<p>Celery Cloud needs five AWS pieces. This section explains what each one is for and
+<p>The Lambda runner needs five AWS pieces. This section explains what each one is for and
 how to create it, in the order you should create them.</p>
 <pre  class="mermaid">
         graph LR
@@ -515,6 +522,30 @@ how to create it, in the order you should create them.</p>
 </tr>
 </tbody>
 </table>
+<p>The Celery workers on ECS (see <a class="reference internal" href="ecs-workers.html"><span class="doc">Celery workers on ECS</span></a>) use the same queues and add:</p>
+<table class="docutils align-default">
+<colgroup>
+<col style="width: 25.0%" />
+<col style="width: 45.0%" />
+<col style="width: 30.0%" />
+</colgroup>
+<thead>
+<tr class="row-odd"><th class="head"><p>Piece</p></th>
+<th class="head"><p>Role</p></th>
+<th class="head"><p>Guide</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>Worker image, task role, task definition, service</p></td>
+<td><p>Ordinary Celery workers consuming the queues</p></td>
+<td><p><a class="reference internal" href="infrastructure/ecs-service.html"><span class="doc">ECS worker service</span></a></p></td>
+</tr>
+<tr class="row-odd"><td><p>Backlog publisher, schedule, scaling policy</p></td>
+<td><p>Scale the service on the pending work</p></td>
+<td><p><a class="reference internal" href="infrastructure/ecs-autoscaling.html"><span class="doc">ECS worker autoscaling</span></a></p></td>
+</tr>
+</tbody>
+</table>
 <div class="toctree-wrapper compound">
 <ul>
 <li class="toctree-l1"><a class="reference internal" href="infrastructure/sqs-queue.html">SQS queue</a></li>
@@ -526,6 +557,8 @@ how to create it, in the order you should create them.</p>
 <li class="toctree-l1"><a class="reference internal" href="infrastructure/periodic-tasks.html">Periodic tasks (replacing celery beat)</a></li>
 <li class="toctree-l1"><a class="reference internal" href="infrastructure/queues-and-priorities.html">Several queues, priorities and rate limits</a></li>
 <li class="toctree-l1"><a class="reference internal" href="infrastructure/operations.html">Operations</a></li>
+<li class="toctree-l1"><a class="reference internal" href="infrastructure/ecs-service.html">ECS worker service</a></li>
+<li class="toctree-l1"><a class="reference internal" href="infrastructure/ecs-autoscaling.html">ECS worker autoscaling</a></li>
 </ul>
 </div>
 <section id="conventions-of-the-guides">
@@ -562,7 +595,7 @@ you prefer infrastructure as code.</p>
            </div>
           </div>
           <footer><div class="rst-footer-buttons" role="navigation" aria-label="Footer">
-        <a href="user-guide/client-revoke.html" class="btn btn-neutral float-left" title="Client: revoking tasks" accesskey="p" rel="prev"><span class="fa fa-arrow-circle-left" aria-hidden="true"></span> Previous</a>
+        <a href="user-guide/ecs-shutdown.html" class="btn btn-neutral float-left" title="ECS workers: shutdown" accesskey="p" rel="prev"><span class="fa fa-arrow-circle-left" aria-hidden="true"></span> Previous</a>
         <a href="infrastructure/sqs-queue.html" class="btn btn-neutral float-right" title="SQS queue" accesskey="n" rel="next">Next <span class="fa fa-arrow-circle-right" aria-hidden="true"></span></a>
     </div>
 

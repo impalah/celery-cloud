@@ -6,7 +6,7 @@
   <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
 
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Logging &mdash; Celery Cloud 0.2.0</title>
+  <title>Logging &mdash; Celery Cloud 0.3.0</title>
       <link rel="stylesheet" type="text/css" href="../_static/pygments.css?v=b86133f3" />
       <link rel="stylesheet" type="text/css" href="../_static/css/theme.css?v=9edc463e" />
       <link rel="stylesheet" type="text/css" href="../_static/copybutton.css?v=76b2166b" />
@@ -15,7 +15,7 @@
     <link rel="canonical" href="/celery-cloud/api/logging.html" />
       <script src="../_static/jquery.js?v=5d32c60e"></script>
       <script src="../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
-      <script src="../_static/documentation_options.js?v=938c9ccc"></script>
+      <script src="../_static/documentation_options.js?v=e259d695"></script>
       <script src="../_static/doctools.js?v=fd6eb6e6"></script>
       <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
       <script src="../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -49,12 +49,17 @@
               <p class="caption" role="heading"><span class="caption-text">Getting Started</span></p>
 <ul>
 <li class="toctree-l1"><a class="reference internal" href="../installation.html">Installation</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../upgrading.html">Upgrading to 0.3</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../configuration.html">Configuration</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../concepts.html">Concepts and behaviour</a></li>
 </ul>
 <p class="caption" role="heading"><span class="caption-text">User Guide</span></p>
 <ul>
 <li class="toctree-l1"><a class="reference internal" href="../user-guide.html">User Guide</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">ECS workers</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../ecs-workers.html">Celery workers on ECS</a></li>
 </ul>
 <p class="caption" role="heading"><span class="caption-text">Infrastructure</span></p>
 <ul>
@@ -68,6 +73,8 @@
 <li class="toctree-l2 current"><a class="current reference internal" href="#">Logging</a></li>
 <li class="toctree-l2"><a class="reference internal" href="exceptions.html">Exceptions</a></li>
 <li class="toctree-l2"><a class="reference internal" href="client.html">Client helpers</a></li>
+<li class="toctree-l2"><a class="reference internal" href="ecs.html">ECS worker toolkit</a></li>
+<li class="toctree-l2"><a class="reference internal" href="queues.html">Queue metrics</a></li>
 <li class="toctree-l2"><a class="reference internal" href="runners.html">Lambda handler</a></li>
 <li class="toctree-l2"><a class="reference internal" href="strategies.html">Task execution</a></li>
 <li class="toctree-l2"><a class="reference internal" href="canvas.html">Workflows and built-in tasks</a></li>
@@ -108,7 +115,9 @@
              
   <section id="logging">
 <h1>Logging<a class="headerlink" href="#logging" title="Link to this heading"></a></h1>
-<p>The runner logs with <a class="reference external" href="https://loguru.readthedocs.io">loguru</a>. Every invocation
+<p>The Lambda runner logs with <a class="reference external" href="https://loguru.readthedocs.io">loguru</a> (part of the
+<code class="docutils literal notranslate"><span class="pre">lambda</span></code> extra; the ECS worker toolkit uses the standard <a class="reference external" href="https://docs.python.org/3/library/logging.html#module-logging" title="(in Python v3.15)"><code class="xref py py-mod docutils literal notranslate"><span class="pre">logging</span></code></a> module
+instead, logger <code class="docutils literal notranslate"><span class="pre">celery_cloud.ecs</span></code>). Every invocation
 gets a <code class="docutils literal notranslate"><span class="pre">trace_id</span></code> that appears in all its log lines. Task code should use the
 same <code class="docutils literal notranslate"><span class="pre">logger</span></code> so its messages carry that id:</p>
 <div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">from</span><span class="w"> </span><span class="nn">celery_cloud.logging</span><span class="w"> </span><span class="kn">import</span> <span class="n">logger</span>
@@ -118,7 +127,8 @@ same <code class="docutils literal notranslate"><span class="pre">logger</span><
     <span class="k">return</span> <span class="nb">sum</span><span class="p">(</span><span class="n">args</span><span class="p">)</span>
 </pre></div>
 </div>
-<span class="target" id="module-celery_cloud.logging"></span></section>
+<p id="module-celery_cloud.logging">Logging of the Lambda runner (extra <code class="docutils literal notranslate"><span class="pre">lambda</span></code>), with loguru and a <code class="docutils literal notranslate"><span class="pre">trace_id</span></code>.</p>
+</section>
 
 
            </div>
