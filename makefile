@@ -10,7 +10,7 @@ PART ?= patch  # puede sobrescribirse con: make bump-version PART=minor
 
 .PHONY: venv bump-version build clean publish publish-test docker-build release \
 	docker-release lint format type-check security-check check test mutation mutation-report \
-	docs docs-serve infra-check
+	docs docs-serve infra-check check-extras
 
 # Delete the virtual environment and force a sync
 venv:
@@ -108,11 +108,25 @@ mutation:
 mutation-report:
 	uv run mutmut results
 
+# Build the wheel and check what each installation imports (core, lambda, ecs),
+# in throwaway environments: the same check as the `extras` job of the CI
+check-extras:
+	@TMP=$$(mktemp -d) && \
+	uv build -q --wheel -o $$TMP/dist && \
+	WHEEL=$$(ls $$TMP/dist/*.whl) && \
+	for INSTALL in core lambda ecs; do \
+		if [ "$$INSTALL" = core ]; then SPEC="$$WHEEL"; else SPEC="$$WHEEL[$$INSTALL]"; fi; \
+		uv venv -q "$$TMP/env-$$INSTALL" && \
+		uv pip install -q --python "$$TMP/env-$$INSTALL" "$$SPEC" && \
+		"$$TMP/env-$$INSTALL/bin/python" -I scripts/check_extras.py "$$INSTALL" || { rm -rf $$TMP; exit 1; }; \
+	done; \
+	rm -rf $$TMP
+
 # Documentation (Sphinx): sources in pages_source/, HTML in docs/ (GitHub Pages).
 # Warnings are errors, as in the CI.
 docs:
 	rm -rf docs
-	uv run --group docs sphinx-build -W --keep-going -d pages_source/_build/.doctrees pages_source docs
+	uv run --group docs --all-extras sphinx-build -W --keep-going -d pages_source/_build/.doctrees pages_source docs
 
 # Serve the built site on http://localhost:8000
 docs-serve: docs

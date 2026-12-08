@@ -3,7 +3,7 @@
 Infrastructure
 ==============
 
-Celery Cloud needs five AWS pieces. This section explains what each one is for and
+The Lambda runner needs five AWS pieces. This section explains what each one is for and
 how to create it, in the order you should create them.
 
 .. mermaid::
@@ -48,6 +48,22 @@ how to create it, in the order you should create them.
      - The runner itself, wired to the queue
      - :doc:`infrastructure/lambda-function`
 
+The Celery workers on ECS (see :doc:`ecs-workers`) use the same queues and add:
+
+.. list-table::
+   :header-rows: 1
+   :widths: 25 45 30
+
+   * - Piece
+     - Role
+     - Guide
+   * - Worker image, task role, task definition, service
+     - Ordinary Celery workers consuming the queues
+     - :doc:`infrastructure/ecs-service`
+   * - Backlog publisher, schedule, scaling policy
+     - Scale the service on the pending work
+     - :doc:`infrastructure/ecs-autoscaling`
+
 .. toctree::
    :maxdepth: 1
 
@@ -60,6 +76,8 @@ how to create it, in the order you should create them.
    infrastructure/periodic-tasks
    infrastructure/queues-and-priorities
    infrastructure/operations
+   infrastructure/ecs-service
+   infrastructure/ecs-autoscaling
 
 Conventions of the guides
 -------------------------

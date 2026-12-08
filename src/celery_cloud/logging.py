@@ -1,10 +1,16 @@
+"""Logging of the Lambda runner (extra ``lambda``), with loguru and a ``trace_id``."""
+
 import contextvars
 import sys
 from typing import Any
 
-from loguru import logger
+from celery_cloud._extras import require
 
-from .settings import settings
+require("lambda", "loguru")
+
+from loguru import logger  # noqa: E402
+
+from .settings import settings  # noqa: E402
 
 # Create a context variable to store the trace_id
 trace_id_context: contextvars.ContextVar[str | None] = contextvars.ContextVar(

@@ -38,8 +38,9 @@ jobs:
         with:
           python-version-file: "pyproject.toml"
 
-      - name: Install the project and the documentation tools
-        run: uv sync --group docs
+      - name: Install the project, its extras and the documentation tools
+        # autodoc imports every module: the runner needs [lambda], the toolkit [ecs]
+        run: uv sync --group docs --all-extras
 
       - name: Build documentation
         run: |

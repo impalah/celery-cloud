@@ -68,8 +68,10 @@ complete ``Dockerfile``):
 Build the base image yourself
 -----------------------------
 
-The repository ``Dockerfile`` installs ``celery-cloud`` and its dependencies
-(through ``uv``) and sets the handler:
+The repository ``Dockerfile`` installs ``celery-cloud`` with the ``lambda``,
+``msgpack`` and ``yaml`` extras (exported from the lock file with ``uv``) and sets
+the handler. An image built on another base needs at least
+``pip install "celery-cloud[lambda]"``:
 
 .. code-block:: bash
 

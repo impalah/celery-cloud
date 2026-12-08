@@ -1,6 +1,9 @@
 # celery-cloud
 
-**Celery workers without servers.** `celery-cloud` runs your [Celery](https://docs.celeryq.dev) tasks on AWS Lambda: your application keeps using the normal Celery client, and instead of operating a fleet of always-on workers, a Lambda function consumes the queue, executes the task and stores the result where Celery expects it.
+**Celery workers in the cloud.** `celery-cloud` runs your [Celery](https://docs.celeryq.dev) tasks on AWS, and your application keeps using the normal Celery client:
+
+- **The Lambda runner** (`celery-cloud[lambda]`): instead of operating a fleet of always-on workers, a Lambda function consumes the queue, executes the task and stores the result where Celery expects it.
+- **Workers on ECS** (`celery-cloud[ecs]`, new in 0.3): for tasks that do not fit Lambda (hours long, prefork pools, persistent connections), ordinary Celery workers with what they lack on ECS and SQS. See [Workers on ECS](#workers-on-ecs).
 
 Full documentation (installation, configuration, user guide with complete client and server examples, infrastructure guide and API reference): <https://impalah.github.io/celery-cloud/>.
 
@@ -45,18 +48,24 @@ Only task names listed in `TASKS` can run: a message cannot choose which module 
 ## Requirements
 
 - AWS account with permissions to create an SQS queue, a DynamoDB table, an ECR repository, a Lambda function and its IAM role.
-- Python **3.12 or newer** for the runner and for development.
+- Python **3.12 or newer** for the runner, the ECS toolkit and for development.
 - For the client application: `celery[sqs,dynamodb]`. The client does **not** need `celery-cloud`.
 
 ## Installation
 
+> **Changed in 0.3.0:** `pip install celery-cloud` now installs only the core. The Lambda runner needs `pip install "celery-cloud[lambda]"`; without it, importing the runner fails with a message that says so. See [Upgrading to 0.3](https://impalah.github.io/celery-cloud/upgrading.html).
+
 | Where | What to install |
 | --- | --- |
 | Client application (sends tasks, reads results) | `pip install "celery[sqs,dynamodb]"` |
-| Runner, ready-made container image | nothing: use the published image (see [Deploy the runner](#3-deploy-the-runner)) |
-| Runner with your own code, or local development | `pip install celery-cloud` |
+| Lambda runner, ready-made container image | nothing: use the published image (see [Deploy the runner](#3-deploy-the-runner)) |
+| Lambda runner with your own code, or local development | `pip install "celery-cloud[lambda]"` |
+| Celery workers on ECS | `pip install "celery-cloud[ecs]"` |
+| Backlog metric publisher, `@task` decorator only | `pip install celery-cloud` |
 
-`pip install celery-cloud` installs the runner library (`boto3`, `pydantic`, `pynamodb`, `loguru`, `tenacity`, `pybreaker`...). It does not install Celery.
+- **Core** (`boto3`, `pydantic`, `python-dotenv`): the `@task` decorator and exceptions, the Celery message protocol, the client helpers and the queue metrics (`celery_cloud.queues`).
+- **`[lambda]`** adds the runner and its DynamoDB backend (`pynamodb`, `loguru`, `tenacity`, `pybreaker`, `svix-ksuid`). It does not install Celery.
+- **`[ecs]`** adds `celery[sqs]` (5.5 or newer) and the worker toolkit (`celery_cloud.ecs`).
 
 ## Quick start
 
@@ -366,13 +375,41 @@ Without it, SQS deletes every message of a batch whose invocation did not raise,
 
 `lambda://<function-arn>` invokes the function synchronously with `{"args": [...], "kwargs": {...}}` and uses the `body` key of the response when present. Invocation errors (throttling, network) are retried up to `MAX_ATTEMPTS` times; an error *returned by the function* is never retried because the function already ran. Each function has its own circuit breaker.
 
+## Workers on ECS
+
+Tasks that run for hours, need prefork pools or keep connections to a database in a VPC do not fit Lambda. For them keep ordinary Celery workers on an ECS service; `celery-cloud[ecs]` adds what they lack there:
+
+```python
+from celery import Celery
+from celery_cloud.ecs import QueueSpec, configure_sqs_worker, install_heartbeat, shutdown_budget
+
+app = Celery("billing", include=["tasks"])
+configure_sqs_worker(
+    app,
+    region="eu-west-1",
+    queues={"default": QueueSpec(url="https://sqs.eu-west-1.amazonaws.com/123456789012/default")},
+    soft_shutdown_timeout=shutdown_budget(stop_timeout=120),
+)
+install_heartbeat(app)
+```
+
+- **SQS settings:** `broker_transport_options` merged with the project's own (never overwritten), late acknowledgement, prefetch 1, and a check of each queue's `VisibilityTimeout` against its longest task.
+- **Health check:** `celery inspect ping` does not work on SQS; a heartbeat file touched by the consumer loop and `python -m celery_cloud.ecs.healthcheck` replace it.
+- **Shutdown:** with `REMAP_SIGTERM=SIGQUIT`, the soft shutdown of Celery 5.5 waits for running tasks within the ECS `stopTimeout` and gives the rest back to the queue.
+- **Autoscaling:** `celery_cloud.queues` (core, no Celery) computes and publishes the *backlog per task* metric, from a small scheduled Lambda function.
+
+Guides, task definition, IAM and scaling policy: <https://impalah.github.io/celery-cloud/ecs-workers.html>.
+
 ## Local development
 
-- `celery_cloud.debug_server` is a small FastAPI application that exposes `POST /lambda`, which runs the handler with the event you post, without AWS. It needs the development dependencies (`uv sync`) and starts with `uv run uvicorn celery_cloud.debug_server:app`. With `DEBUG_MODE=true` it waits for a `debugpy` client.
+- `celery_cloud.debug_server` is a small FastAPI application that exposes `POST /lambda`, which runs the handler with the event you post, without AWS. It needs the development dependencies and the runner extra (`uv sync --all-extras`) and starts with `uv run uvicorn celery_cloud.debug_server:app`. With `DEBUG_MODE=true` it waits for a `debugpy` client.
 - The container image can be run locally with the Lambda Runtime Interface Emulator that the AWS base image includes: `docker run -p 9000:8080 <image>`, then `POST http://localhost:9000/2015-03-31/functions/function/invocations` with an SQS event.
 - `make check` runs lint, type checking and the security scan, `make test` runs the tests, and `make mutation` runs the (slow, manual) mutation tests.
 
 ## Known limitations
+
+These are the limitations of the Lambda runner (the ECS workers are plain Celery workers).
+
 
 - A task must finish in less than **15 minutes**, the maximum timeout of an AWS Lambda function. It applies to local and remote (`lambda://`) tasks alike, and a remote function must finish before the runner's own timeout.
 - Only SQS events are supported.

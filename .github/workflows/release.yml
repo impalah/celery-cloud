@@ -108,6 +108,17 @@ jobs:
         run: |
           uv build
 
+      - name: Check the extras of the wheel (core, lambda, ecs)
+        if: steps.pypi.outputs.exists == 'false'
+        run: |
+          WHEEL=$(ls dist/*.whl)
+          for INSTALL in core lambda ecs; do
+            if [ "$INSTALL" = core ]; then SPEC="$WHEEL"; else SPEC="${WHEEL}[${INSTALL}]"; fi
+            uv venv "/tmp/env-${INSTALL}"
+            uv pip install --python "/tmp/env-${INSTALL}" "$SPEC"
+            "/tmp/env-${INSTALL}/bin/python" -I scripts/check_extras.py "$INSTALL"
+          done
+
       - name: Publish on pypi
         if: steps.pypi.outputs.exists == 'false'
         env:

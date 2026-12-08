@@ -1,0 +1,21 @@
+{
+  "PolicyName": "billing-worker-backlog",
+  "ServiceNamespace": "ecs",
+  "ResourceId": "service/platform/billing-worker",
+  "ScalableDimension": "ecs:service:DesiredCount",
+  "PolicyType": "TargetTrackingScaling",
+  "TargetTrackingScalingPolicyConfiguration": {
+    "TargetValue": 6.0,
+    "CustomizedMetricSpecification": {
+      "MetricName": "BacklogPerTask",
+      "Namespace": "Platform/Workers",
+      "Dimensions": [
+        {"Name": "ClusterName", "Value": "platform"},
+        {"Name": "ServiceName", "Value": "billing-worker"}
+      ],
+      "Statistic": "Average"
+    },
+    "ScaleOutCooldown": 60,
+    "ScaleInCooldown": 300
+  }
+}

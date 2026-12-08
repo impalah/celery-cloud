@@ -1,7 +1,8 @@
 User Guide
 ==========
 
-Complete, runnable examples for both sides of Celery Cloud. The code of every
+Complete, runnable examples for both sides of the Lambda runner (the Celery workers
+on ECS have their own guides in :doc:`ecs-workers`). The code of every
 example is a real file in ``pages_source/examples/`` of the repository; the server
 examples are exercised by the test suite.
 

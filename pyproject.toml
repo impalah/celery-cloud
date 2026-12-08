@@ -1,7 +1,7 @@
 [project]
 name = "celery-cloud"
-version = "0.2.0"
-description = "Celery workers in the cloud"
+version = "0.3.0"
+description = "Celery workers in the cloud: an AWS Lambda runner and an ECS worker toolkit"
 authors = [
     {name = "Linus", email = "impalah@gmail.com"}
 ]
@@ -22,15 +22,12 @@ classifiers = [
 
 requires-python = ">=3.12"
 
+# Core: task API, exceptions, Celery/SQS protocol, client helpers and queue metrics.
+# The Lambda runner and the ECS worker toolkit are extras (see [project.optional-dependencies]).
 dependencies = [
     "boto3>=1.44.4",
-    "loguru>=0.8.0",
-    "pybreaker>=1.4.1",
     "pydantic>=2.14.3",
-    "pynamodb>=6.1.0",
     "python-dotenv>=1.2.4",
-    "svix-ksuid>=0.7.0",
-    "tenacity>=9.2.1",
 ]
 
 [project.urls]
@@ -45,6 +42,17 @@ requires = ["hatchling"]
 build-backend = "hatchling.build"
 
 [project.optional-dependencies]
+# The AWS Lambda runner and its DynamoDB result backend: pip install "celery-cloud[lambda]"
+lambda = [
+    "loguru>=0.8.0",
+    "pybreaker>=1.4.1",
+    "pynamodb>=6.1.0",
+    "svix-ksuid>=0.7.0",
+    "tenacity>=9.2.1",
+]
+# Long-running Celery workers on ECS with an SQS broker: pip install "celery-cloud[ecs]"
+# (wide range on purpose: each project pins its exact Celery version; 5.5 brings soft shutdown)
+ecs = ["celery[sqs]>=5.5,<6"]
 # Serializers other than JSON (the runner image needs the extra for the one you use)
 msgpack = ["msgpack>=1.1.0"]
 yaml = ["pyyaml>=6.0.2"]
@@ -52,10 +60,11 @@ yaml = ["pyyaml>=6.0.2"]
 [dependency-groups]
 dev = [
     "bandit>=1.9.4",
+    "celery[sqs]>=5.5,<6",
     "debugpy>=1.8.22",
     "fastapi>=0.163.1",
     "ipykernel>=7.4.0",
-    "moto[dynamodb,sqs]>=5.2.5",
+    "moto[dynamodb,sqs,cloudwatch]>=5.2.5",
     "msgpack>=1.1.0",
     "pyyaml>=6.0.2",
     "mutmut>=3.8.1",
@@ -83,13 +92,30 @@ target-version = "py312"  # We are using Python 3.12
 [tool.ruff.lint]
 # Activate additional rules to imitate flake8 and isort
 select = [
-  "E", "F", "I", "UP", "B", "W", "C90"
+  "E", "F", "I", "UP", "B", "W", "C90", "TID"
 ]
 # Exclude files and folders that are not part of the source code
 exclude = ["tests/data", ".venv"]
 
 # Activate autofix for common problems
 fixable = ["ALL"]
+
+# The core must not import the dependencies of the extras: each one is allowed only
+# in the modules of its extra (per-file-ignores below). See _extras.py.
+[tool.ruff.lint.flake8-tidy-imports.banned-api]
+"pynamodb".msg = "Only in celery_cloud.models (extra 'lambda')"
+"pybreaker".msg = "Only in celery_cloud.runners (extra 'lambda')"
+"tenacity".msg = "Only in celery_cloud.runners (extra 'lambda')"
+"ksuid".msg = "Only in celery_cloud.runners (extra 'lambda')"
+"loguru".msg = "Only in celery_cloud.logging (extra 'lambda')"
+"celery".msg = "Only in celery_cloud.ecs (extra 'ecs')"
+"kombu".msg = "Only in celery_cloud.ecs (extra 'ecs')"
+
+[tool.ruff.lint.per-file-ignores]
+"src/celery_cloud/models/**" = ["TID251"]
+"src/celery_cloud/runners/**" = ["TID251"]
+"src/celery_cloud/logging.py" = ["TID251"]
+"src/celery_cloud/ecs/**" = ["TID251"]
 
 [tool.mypy]
 python_version = "3.12"
@@ -126,6 +152,10 @@ only_mutate = [
     "src/celery_cloud/deadline.py",
     "src/celery_cloud/serialization.py",
     "src/celery_cloud/client.py",
+    "src/celery_cloud/queues.py",
+    "src/celery_cloud/ecs/config.py",
+    "src/celery_cloud/ecs/heartbeat.py",
+    "src/celery_cloud/ecs/shutdown.py",
 ]
 # the docs examples are tested too (tests/integration/test_docs_examples.py)
 also_copy = ["pages_source/examples"]

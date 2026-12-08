@@ -41,3 +41,12 @@ Estado de partida: todo el trabajo está **sin commitear** en el árbol de traba
 - [ ] Mutación: 226 supervivientes aceptados (textos de log/error y equivalentes). Revisar si compensa fijar los `detail=` de las excepciones internas.
 - [ ] Mantener los scripts de `documentation/evidence/e2e/` como prueba de interoperabilidad: valorar ejecutarlos de forma opcional en CI.
 - [ ] `docs_source/` (con el `.drawio` de la arquitectura) quedó sin usar: decidir si se integra en la documentación o se elimina.
+
+## 5. Extras 0.3.0 (añadido el 2026-12-08)
+
+Implementado en la rama `feature/extras-0.3.0`, sin commitear. Detalle en [`10-registro-extras.md`](10-registro-extras.md).
+
+- [x] Valorar incluir los extras `msgpack`/`yaml` en la imagen del runner: el `Dockerfile` los instala desde 0.3.0.
+- [ ] Commit, PR y publicación de 0.3.0 (TestPyPI → proyectos → PyPI e imagen en ECR).
+- [ ] Verificar en AWS real el worker de ECS (salud, apagado, reencolado), el publicador del *backlog* y la política de escalado.
+- [ ] `make mutation` con los módulos nuevos.

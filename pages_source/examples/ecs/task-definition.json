@@ -1,0 +1,40 @@
+{
+  "family": "billing-worker",
+  "taskRoleArn": "arn:aws:iam::123456789012:role/billing-worker-task",
+  "executionRoleArn": "arn:aws:iam::123456789012:role/ecs-task-execution",
+  "networkMode": "awsvpc",
+  "requiresCompatibilities": ["FARGATE"],
+  "runtimePlatform": {"cpuArchitecture": "ARM64", "operatingSystemFamily": "LINUX"},
+  "cpu": "512",
+  "memory": "1024",
+  "containerDefinitions": [
+    {
+      "name": "worker",
+      "image": "123456789012.dkr.ecr.eu-west-1.amazonaws.com/billing-worker:1",
+      "essential": true,
+      "environment": [
+        {"name": "AWS_REGION", "value": "eu-west-1"},
+        {"name": "REMAP_SIGTERM", "value": "SIGQUIT"},
+        {"name": "DEFAULT_QUEUE_URL", "value": "https://sqs.eu-west-1.amazonaws.com/123456789012/default"},
+        {"name": "LONG_QUEUE_URL", "value": "https://sqs.eu-west-1.amazonaws.com/123456789012/long"}
+      ],
+      "healthCheck": {
+        "command": ["CMD", "python", "-m", "celery_cloud.ecs.healthcheck",
+                    "--file", "/tmp/celery-heartbeat", "--max-age", "60"],
+        "interval": 30,
+        "timeout": 10,
+        "retries": 3,
+        "startPeriod": 60
+      },
+      "stopTimeout": 120,
+      "logConfiguration": {
+        "logDriver": "awslogs",
+        "options": {
+          "awslogs-group": "/ecs/billing-worker",
+          "awslogs-region": "eu-west-1",
+          "awslogs-stream-prefix": "worker"
+        }
+      }
+    }
+  ]
+}
