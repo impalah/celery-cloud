@@ -1,10 +1,10 @@
 # Changelog
 
-## 0.3.0 (unreleased)
+## 0.3.0 (2026-12-08)
 
 ### Breaking
 
-- **The Lambda runner dependencies moved to the `lambda` extra.** `pip install celery-cloud` now installs only the core (`boto3`, `pydantic`, `python-dotenv`). Install the runner with `pip install "celery-cloud[lambda]"`. Importing the runner, its models or `celery_cloud.logging` without the extra raises an `ImportError` that names the extra. The published runner image already includes it. See [Upgrading to 0.3](https://impalah.github.io/celery-cloud/upgrading.html).
+- **The Lambda runner dependencies moved to the `lambda` extra.** `pip install celery-cloud` now installs only the core (`boto3`, `pydantic`, `python-dotenv`). Install the runner with `pip install "celery-cloud[lambda]"`. Importing the runner, its models or `celery_cloud.logging` without the extra raises an `ImportError` that names the extra. The repository `Dockerfile` installs it; no 0.3.0 runner image has been published yet (build it from the `Dockerfile`). See [Upgrading to 0.3](https://impalah.github.io/celery-cloud/upgrading.html).
 
 ### Added
 

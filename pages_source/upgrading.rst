@@ -36,7 +36,11 @@ How to upgrade the runner
 -------------------------
 
 * **Published image** (``public.ecr.aws/e2b2x4l7/celery-cloud/lambda-runner``):
-  nothing to do, the 0.3 images install the extra (and ``msgpack`` and ``yaml``).
+  nothing changes for the tags already published; each one contains its own copy of
+  the package with all its dependencies. **There is no 0.3.0 image yet**: to run
+  0.3.0, build the image from the repository ``Dockerfile``, which installs the
+  ``lambda``, ``msgpack`` and ``yaml`` extras (see "Build the base image yourself"
+  in :doc:`infrastructure/runner-image`).
 * **requirements.txt / pyproject.toml**: replace ``celery-cloud`` with
   ``celery-cloud[lambda]``:
 

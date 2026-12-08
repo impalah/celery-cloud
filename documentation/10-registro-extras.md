@@ -1,6 +1,6 @@
 # Registro: extras `[lambda]` y `[ecs]` (0.3.0)
 
-Fecha: 2026-12-08 · Rama: `feature/extras-0.3.0` · Plan: [`09-plan-extras.md`](09-plan-extras.md). **Sin commitear**.
+Fecha: 2026-12-08 · Commit `332b6f3` (rama `feature/extras-0.3.0`, integrada en `main`), etiqueta `v0.3.0` · Plan: [`09-plan-extras.md`](09-plan-extras.md). **Publicado en PyPI** el 2026-12-08.
 
 ## Resultado
 
@@ -76,11 +76,10 @@ uv run python documentation/evidence/e2e/ecs/ecs_worker_check.py
 
 ## Pendiente
 
-- **Publicación (F8):**
-  - commit y PR de la rama;
-  - `0.3.0rc1` en TestPyPI, consumo desde Cadentzia y Coloqvio, y después 0.3.0 en PyPI e imagen del runner en ECR.
-
-  Requiere decisión del propietario.
+- **Publicación (F8), hecha el 2026-12-08:**
+  - a petición del propietario, directa a PyPI sin TestPyPI ni fase de dependencia git: push de `main` con el commit `332b6f3` y la etiqueta `v0.3.0`;
+  - `release.yml` pasó la calidad y la comprobación de extras y publicó; comprobado instalando `celery-cloud[ecs]==0.3.0` desde PyPI (`check_extras.py ecs` OK).
+- **Imagen del runner 0.3.0 en ECR: no publicada**, por decisión del propietario, hasta que alguien la necesite. La documentación (`upgrading`, `infrastructure/runner-image`) dice que se construya desde el `Dockerfile`.
 - **Verificación en AWS real:**
   - la tarea ECS con `healthCheck` y `stopTimeout`;
   - el reencolado con SQS real;

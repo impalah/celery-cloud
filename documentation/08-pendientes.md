@@ -4,11 +4,12 @@ Estado de partida: todo el trabajo está **sin commitear** en el árbol de traba
 
 ## 1. Commits y publicación (lo primero)
 
-- [ ] **Decidir cómo trocear los commits.** Propuesta: (1) licencia MPL-2.0 y versión 0.2.0; (2) auditoría de calidad (`documentation/`, correcciones, tests); (3) README + TTL; (4) paridad con Celery (fases 1-5); (5) documentación Sphinx y workflows.
-- [ ] **Activar GitHub Pages** (rama `main`, carpeta `/docs`). El README apunta a `https://impalah.github.io/celery-cloud/`; confirmar la URL.
+- [x] **Decidir cómo trocear los commits.** (Se commiteó en bloque: `5f8d109` para 0.2.0 y `332b6f3` para 0.3.0.) Propuesta: (1) licencia MPL-2.0 y versión 0.2.0; (2) auditoría de calidad (`documentation/`, correcciones, tests); (3) README + TTL; (4) paridad con Celery (fases 1-5); (5) documentación Sphinx y workflows.
+- [x] **Activar GitHub Pages** (rama `main`, carpeta `/docs`): activo en `https://impalah.github.io/celery-cloud/` (comprobado el 2026-12-08).
 - [x] **`release.yml`:** comprueba en PyPI si la versión ya existe (como `auth-middleware`) y salta build y publicación; el control de calidad corre siempre. Verificar en el próximo push.
-- [ ] **Primer release 0.2.0:** subir a PyPI y publicar una **imagen nueva en ECR** (las publicadas llegan a `0.1.25` y no tienen ninguna corrección). Valorar incluir los extras `msgpack`/`yaml` en la imagen.
-- [ ] **Ningún workflow se ha ejecutado** (`ci.yml`, `docs.yml`, `release.yml`, `mutation.yml`, Dependabot): solo se validó su YAML. Vigilar la primera ejecución, sobre todo `docs.yml` (commitea `docs/` con `GITHUB_TOKEN`).
+- [x] **Primer release 0.2.0:** en PyPI desde el 2026-11-19 (`release.yml`).
+- [ ] **Imagen del runner en ECR:** las publicadas siguen en `0.1.x`; no hay imagen de 0.2.0 ni de 0.3.0. Decisión del 2026-12-08: no publicarla hasta que alguien la necesite (la migración de Cadentzia y Coloqvio usa `[ecs]`, no el runner); la documentación indica que se construya desde el `Dockerfile`. `make docker-release` usa el perfil AWS `pak`, que no existe en la máquina de desarrollo (pasar `PROFILE=...`).
+- [x] **Workflows ejecutados en GitHub:** `ci.yml`, `release.yml` (publicó 0.2.0 y 0.3.0), `docs.yml` (commitea `docs/` con éxito) y Dependabot, todos en verde. `mutation.yml` (manual) sigue sin ejecutarse.
 
 ## 2. Verificación contra AWS real (nada se ha probado fuera de `moto`)
 
@@ -44,9 +45,9 @@ Estado de partida: todo el trabajo está **sin commitear** en el árbol de traba
 
 ## 5. Extras 0.3.0 (añadido el 2026-12-08)
 
-Implementado en la rama `feature/extras-0.3.0`, sin commitear. Detalle en [`10-registro-extras.md`](10-registro-extras.md).
+Publicado en PyPI el 2026-12-08 (commit `332b6f3`, etiqueta `v0.3.0`, `release.yml`). Detalle en [`10-registro-extras.md`](10-registro-extras.md).
 
 - [x] Valorar incluir los extras `msgpack`/`yaml` en la imagen del runner: el `Dockerfile` los instala desde 0.3.0.
-- [ ] Commit, PR y publicación de 0.3.0 (TestPyPI → proyectos → PyPI e imagen en ECR).
+- [x] Commit y publicación de 0.3.0 en PyPI (directa, sin TestPyPI, por decisión del propietario). La imagen del runner, ver §1.
 - [ ] Verificar en AWS real el worker de ECS (salud, apagado, reencolado), el publicador del *backlog* y la política de escalado.
 - [ ] `make mutation` con los módulos nuevos.
